@@ -1,0 +1,3 @@
+## 2025-05-18 - Three.js WebGL Resource Cleanup and Component Memoization
+**Learning:** In React applications featuring heavy Three.js 3D canvas scenes, simply calling `renderer.dispose()` on component unmount leaves geometries and materials allocated in WebGL memory, causing memory leaks across page navigations. Traversal of `scene.children` calling `.dispose()` on all geometries and materials prevents WebGL memory leaks. Additionally, sharing geometry definitions for identical sub-components (like standoffs, pillars, and wheel hubs) reduces heap allocations.
+**Action:** Always traverse scenes to dispose of materials and geometries when unmounting WebGL/Three.js React canvas components, and wrap 3D canvas containers in `React.memo`.

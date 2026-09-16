@@ -22,7 +22,8 @@ interface ThreeSimulatorCanvasProps {
   showToolbar?: boolean;
 }
 
-export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
+// ⚡ Bolt Optimization: Wrap component in React.memo to prevent unnecessary re-renders when parent state updates
+export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = React.memo(({
   onSelectComponent,
   heightClass = 'h-[540px]',
   showToolbar = true
@@ -326,18 +327,18 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     rover.add(chassisPlate);
 
     // Upper deck plate
-    const upperPlate = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 2.0), chassisMat);
+    const upperPlateGeo = new THREE.BoxGeometry(1.8, 0.06, 2.0);
+    const upperPlate = new THREE.Mesh(upperPlateGeo, chassisMat);
     upperPlate.position.set(0, 0.6, 0);
     upperPlate.castShadow = true;
     rover.add(upperPlate);
 
-    // 4 Standoff pillars
+    // ⚡ Bolt Optimization: Reuse single pillar geometry & material for 4 standoffs
+    const pillarGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.6, 8);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9 });
     for (const sx of [-0.8, 0.8]) {
       for (const sz of [-0.8, 0.8]) {
-        const pillar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.04, 0.04, 0.6, 8),
-          new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9 })
-        );
+        const pillar = new THREE.Mesh(pillarGeo, pillarMat);
         pillar.position.set(sx, 0.3, sz);
         rover.add(pillar);
       }
@@ -355,8 +356,10 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     rover.add(rightMotor);
 
     // Rubber Wheels with Silver Rim
+    // ⚡ Bolt Optimization: Share hub geometry across wheels
     const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.22, 24);
     wheelGeo.rotateZ(Math.PI / 2);
+    const hubGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.23, 16);
     const tireMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.9 });
     const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 });
 
@@ -365,7 +368,7 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       const tire = new THREE.Mesh(wheelGeo, tireMat);
       tire.castShadow = true;
       wGroup.add(tire);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.23, 16), rimMat);
+      const hub = new THREE.Mesh(hubGeo, rimMat);
       hub.rotation.z = Math.PI / 2;
       wGroup.add(hub);
       return wGroup;
@@ -589,6 +592,21 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       window.removeEventListener('mouseup', onPointerUp);
       dom.removeEventListener('wheel', onWheel);
       dom.removeEventListener('click', onClick);
+
+      // ⚡ Bolt Optimization: Traverse scene to dispose geometries and materials to prevent WebGL memory leaks
+      scene.traverse((object) => {
+        if ((object as THREE.Mesh).isMesh) {
+          const mesh = object as THREE.Mesh;
+          if (mesh.geometry) mesh.geometry.dispose();
+
+          if (Array.isArray(mesh.material)) {
+            mesh.material.forEach(mat => mat.dispose());
+          } else if (mesh.material) {
+            mesh.material.dispose();
+          }
+        }
+      });
+
       renderer.dispose();
     };
   }, []);
@@ -938,4 +956,4 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       )}
     </div>
   );
-};
+});
