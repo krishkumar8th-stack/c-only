@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { User, ElectronicComponent, Course, CodingChallenge, RoboticsProject, Achievement, AIChatMessage } from '../../src/types/index.js';
 import { SEED_COMPONENTS, SEED_COURSES, SEED_CHALLENGES, SEED_PROJECTS, SEED_ACHIEVEMENTS } from './seedData.js';
+import { SUPPLEMENTAL_ROBOTICS_COURSES } from './roboticsCourses.js';
 import { UserModel } from '../models/User.js';
 import { ProjectModel } from '../models/Project.js';
 import { ConversationModel } from '../models/Conversation.js';
@@ -28,7 +29,7 @@ const store: InMemoryStore = {
 
 // Seed initial in-memory data
 for (const comp of SEED_COMPONENTS) store.components.set(comp.id, comp);
-for (const course of SEED_COURSES) store.courses.set(course.id, course);
+for (const course of [...SEED_COURSES, ...SUPPLEMENTAL_ROBOTICS_COURSES]) store.courses.set(course.id, course);
 for (const chal of SEED_CHALLENGES) store.challenges.set(chal.id, chal);
 for (const proj of SEED_PROJECTS) store.projects.set(proj.id, proj);
 for (const ach of SEED_ACHIEVEMENTS) store.achievements.set(ach.id, ach);
@@ -144,7 +145,7 @@ export const dbService = {
         passwordHash,
         role: userData.role || 'user',
         experienceLevel: userData.experienceLevel || 'Beginner',
-        preferredLanguage: userData.preferredLanguage || 'en',
+        preferredLanguage: userData.preferredLanguage || 'cpp',
         preferredProgrammingLanguage: userData.preferredProgrammingLanguage || 'cpp',
         xp: 0,
         level: 1,
