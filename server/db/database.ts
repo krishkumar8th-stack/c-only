@@ -83,32 +83,22 @@ export async function initDatabase() {
 function formatUserDoc(doc: any): User & { passwordHash: string } {
   const obj = doc.toObject ? doc.toObject() : doc;
   const { _id, __v, ...rest } = obj;
-  return {
-    ...rest,
-    id: _id ? _id.toString() : obj.id
-  };
+  return { ...rest, id: _id ? _id.toString() : obj.id };
 }
 
 function formatProjectDoc(doc: any): RoboticsProject {
   const obj = doc.toObject ? doc.toObject() : doc;
   const { _id, __v, ...rest } = obj;
-  return {
-    ...rest,
-    id: _id ? _id.toString() : obj.id
-  };
+  return { ...rest, id: _id ? _id.toString() : obj.id };
 }
 
 function formatConversationDoc(doc: any) {
   const obj = doc.toObject ? doc.toObject() : doc;
   const { _id, __v, ...rest } = obj;
-  return {
-    ...rest,
-    id: _id ? _id.toString() : obj.id
-  };
+  return { ...rest, id: _id ? _id.toString() : obj.id };
 }
 
 export const dbService = {
-  // User operations
   async findUserByEmail(email: string): Promise<(User & { passwordHash: string }) | null> {
     const normalized = email.toLowerCase().trim();
     if (isMongoConnected) {
@@ -126,9 +116,7 @@ export const dbService = {
       try {
         const doc = await (UserModel as any).findById(id).exec();
         if (doc) return formatUserDoc(doc);
-      } catch (e) {
-        // Fall through to memory store
-      }
+      } catch (e) {}
     }
     return store.users.get(id) || null;
   },
@@ -136,7 +124,6 @@ export const dbService = {
   async createUser(userData: Omit<User, 'id' | 'createdAt' | 'xp' | 'level' | 'streak' | 'completedLessons' | 'completedChallenges' | 'completedProjects' | 'learnedComponents' | 'achievements'> & { password: string }): Promise<User & { passwordHash: string }> {
     const passwordHash = await bcrypt.hash(userData.password, 10);
     const email = userData.email.toLowerCase().trim();
-
     if (isMongoConnected) {
       const userDoc = await (UserModel as any).create({
         fullName: userData.fullName,
@@ -145,7 +132,7 @@ export const dbService = {
         passwordHash,
         role: userData.role || 'user',
         experienceLevel: userData.experienceLevel || 'Beginner',
-        preferredLanguage: userData.preferredLanguage || 'cpp',
+        preferredLanguage: userData.preferredLanguage || 'en',
         preferredProgrammingLanguage: userData.preferredProgrammingLanguage || 'cpp',
         xp: 0,
         level: 1,
@@ -159,7 +146,6 @@ export const dbService = {
       });
       return formatUserDoc(userDoc);
     }
-
     const id = 'usr_' + Math.random().toString(36).substring(2, 9);
     const newUser: User & { passwordHash: string } = {
       id,
@@ -187,19 +173,13 @@ export const dbService = {
   },
 
   async updateUserProgress(userId: string, updates: Partial<User>): Promise<(User & { passwordHash?: string }) | null> {
-    if (updates.xp !== undefined) {
-      updates.level = Math.floor(updates.xp / 200) + 1;
-    }
-
+    if (updates.xp !== undefined) updates.level = Math.floor(updates.xp / 200) + 1;
     if (isMongoConnected) {
       try {
         const doc = await (UserModel as any).findByIdAndUpdate(userId, updates, { new: true }).exec();
         if (doc) return formatUserDoc(doc);
-      } catch (e) {
-        // Fall through to memory store
-      }
+      } catch (e) {}
     }
-
     const user = store.users.get(userId);
     if (!user) return null;
     const updated = { ...user, ...updates };
@@ -207,7 +187,6 @@ export const dbService = {
     return updated;
   },
 
-  // Components
   async getComponents(category?: string, difficulty?: string, search?: string) {
     let list = Array.from(store.components.values());
     if (category) list = list.filter(c => c.category === category);
@@ -219,18 +198,11 @@ export const dbService = {
     return list;
   },
 
-  async getComponentById(id: string) {
-    return store.components.get(id) || null;
-  },
+  async getComponentById(id: string) { return store.components.get(id) || null; },
 
-  // Courses & Lessons
-  async getCourses() {
-    return Array.from(store.courses.values()).sort((a, b) => a.level - b.level);
-  },
+  async getCourses() { return Array.from(store.courses.values()).sort((a, b) => a.level - b.level); },
 
-  async getCourseById(id: string) {
-    return store.courses.get(id) || null;
-  },
+  async getCourseById(id: string) { return store.courses.get(id) || null; },
 
   async getLessonById(courseId: string, lessonId: string) {
     const course = store.courses.get(courseId);
@@ -238,28 +210,22 @@ export const dbService = {
     return course.lessons.find(l => l.id === lessonId) || null;
   },
 
-  // Challenges
   async getChallenges(difficulty?: string) {
     let list = Array.from(store.challenges.values());
     if (difficulty) list = list.filter(c => c.difficulty === difficulty);
     return list;
   },
 
-  async getChallengeById(id: string) {
-    return store.challenges.get(id) || null;
-  },
+  async getChallengeById(id: string) { return store.challenges.get(id) || null; },
 
-  // Projects
   async getProjects(): Promise<RoboticsProject[]> {
-    let seedProjects = Array.from(store.projects.values());
+    const seedProjects = Array.from(store.projects.values());
     if (isMongoConnected) {
       try {
         const mongoProjects = await (ProjectModel as any).find().exec();
         const customProjects = mongoProjects.map((doc: any) => formatProjectDoc(doc));
         return [...seedProjects, ...customProjects];
-      } catch (e) {
-        return seedProjects;
-      }
+      } catch (e) { return seedProjects; }
     }
     return seedProjects;
   },
@@ -269,9 +235,7 @@ export const dbService = {
       try {
         const doc = await (ProjectModel as any).findById(id).exec();
         if (doc) return formatProjectDoc(doc);
-      } catch (e) {
-        // Fall back to seed store
-      }
+      } catch (e) {}
     }
     return store.projects.get(id) || null;
   },
@@ -287,45 +251,27 @@ export const dbService = {
     return newProj;
   },
 
-  // Achievements
-  async getAchievements() {
-    return Array.from(store.achievements.values());
-  },
+  async getAchievements() { return Array.from(store.achievements.values()); },
 
-  // AI Conversations
   async getConversation(id: string) {
     if (isMongoConnected) {
       try {
         const doc = await (ConversationModel as any).findById(id).exec();
         if (doc) return formatConversationDoc(doc);
-      } catch (e) {
-        // Fallback
-      }
+      } catch (e) {}
     }
     return store.conversations.get(id) || null;
   },
 
   async saveConversation(id: string, userId: string, title: string, messages: AIChatMessage[]) {
-    const conv = {
-      id,
-      userId,
-      title,
-      messages,
-      updatedAt: new Date().toISOString()
-    };
-
+    const conv = { id, userId, title, messages, updatedAt: new Date().toISOString() };
     if (isMongoConnected) {
       try {
         await (ConversationModel as any).findOneAndUpdate(
-          { _id: id },
-          { userId, title, messages, updatedAt: conv.updatedAt },
-          { upsert: true, new: true }
+          { _id: id }, { userId, title, messages, updatedAt: conv.updatedAt }, { upsert: true, new: true }
         ).exec();
-      } catch (e) {
-        // Fallback to local store
-      }
+      } catch (e) {}
     }
-
     store.conversations.set(id, conv);
     return conv;
   },
@@ -335,9 +281,7 @@ export const dbService = {
       try {
         const docs = await (ConversationModel as any).find({ userId }).sort({ updatedAt: -1 }).exec();
         return docs.map((d: any) => formatConversationDoc(d));
-      } catch (e) {
-        // Fallback
-      }
+      } catch (e) {}
     }
     return Array.from(store.conversations.values())
       .filter(c => c.userId === userId)
