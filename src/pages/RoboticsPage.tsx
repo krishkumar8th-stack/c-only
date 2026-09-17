@@ -3,17 +3,15 @@ import { Link } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
-  Lock,
   ArrowRight,
-  Clock,
-  Sparkles,
-  Trophy,
-  Cpu
+  Clock
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { Course } from '../types/index';
 import { MEDIA } from '../assets/media';
+
+type LessonWithXp = Course['lessons'][number] & { xpReward?: number };
 
 export const RoboticsPage: React.FC = () => {
   const { user } = useAuth();
@@ -38,9 +36,10 @@ export const RoboticsPage: React.FC = () => {
     return Boolean(user?.completedLessons?.includes(lessonId));
   };
 
+  const levelLabel = (level: number) => `LEVEL ${String(level).padStart(2, '0')}`;
+
   return (
     <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 max-w-7xl mx-auto w-full">
-      {/* Page Header */}
       <div className="mb-8">
         <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-2">
           <BookOpen className="w-4 h-4" /> 10-Level Robotics Mastery Roadmap
@@ -61,18 +60,13 @@ export const RoboticsPage: React.FC = () => {
         <div className="space-y-6">
           {courses.map((course) => {
             const completedCount = course.lessons.filter(l => isLessonCompleted(l.id)).length;
-            const progressPct = Math.round((completedCount / course.lessons.length) * 100);
+            const progressPct = course.lessons.length ? Math.round((completedCount / course.lessons.length) * 100) : 0;
             const courseImg = course.imageUrl || MEDIA.courses[course.id] || MEDIA.arduinoUno;
 
             return (
-              <div
-                key={course.id}
-                className="rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden"
-              >
-                {/* Course Header with Photographic Banner */}
+              <div key={course.id} className="rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden">
                 <div className="relative">
                   <div className="flex flex-col md:flex-row gap-6 p-6">
-                    {/* Real Image Thumbnail */}
                     <div className="relative w-full md:w-52 h-36 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shrink-0 group">
                       <img
                         src={courseImg}
@@ -83,18 +77,15 @@ export const RoboticsPage: React.FC = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
                       <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-mono font-bold text-cyan-300">
-                        <span>LEVEL 0{course.level}</span>
+                        <span>{levelLabel(course.level)}</span>
                         <span className="px-1.5 py-0.5 rounded bg-slate-900/80 backdrop-blur-sm border border-slate-700">Lab Ready</span>
                       </div>
                     </div>
 
-                    {/* Course Text Info */}
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-mono font-black text-cyan-400">
-                            LEVEL 0{course.level}
-                          </span>
+                          <span className="text-xs font-mono font-black text-cyan-400">{levelLabel(course.level)}</span>
                           <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
                             {course.level <= 2 ? 'Beginner' : course.level <= 5 ? 'Intermediate' : 'Advanced'}
                           </span>
@@ -103,7 +94,6 @@ export const RoboticsPage: React.FC = () => {
                         <p className="text-xs text-slate-400 mt-1 max-w-xl">{course.description}</p>
                       </div>
 
-                      {/* Course Progress */}
                       <div className="flex items-center justify-between gap-4 mt-4 pt-3 border-t border-slate-800/80">
                         <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
                           <span>{completedCount}/{course.lessons.length} Lessons Complete</span>
@@ -111,10 +101,7 @@ export const RoboticsPage: React.FC = () => {
                         <div className="flex items-center gap-2.5">
                           <span className="text-cyan-400 font-bold text-xs font-mono">{progressPct}%</span>
                           <div className="w-28 sm:w-36 h-2 rounded-full bg-slate-800 overflow-hidden">
-                            <div
-                              className="h-full bg-cyan-500 transition-all duration-500"
-                              style={{ width: `${progressPct}%` }}
-                            />
+                            <div className="h-full bg-cyan-500 transition-all duration-500" style={{ width: `${progressPct}%` }} />
                           </div>
                         </div>
                       </div>
@@ -122,10 +109,10 @@ export const RoboticsPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Lessons in Course */}
-                <div className="p-6 pt-0">
+                <div className="p-6 pt-0 space-y-2">
                   {course.lessons.map((lesson) => {
                     const done = isLessonCompleted(lesson.id);
+                    const xpReward = (lesson as LessonWithXp).xpReward ?? course.level * 25;
                     return (
                       <Link
                         key={lesson.id}
@@ -133,25 +120,18 @@ export const RoboticsPage: React.FC = () => {
                         className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-cyan-500/40 transition flex items-center justify-between group"
                       >
                         <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${
-                            done ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60' : 'bg-slate-800 text-slate-400'
-                          }`}>
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${done ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60' : 'bg-slate-800 text-slate-400'}`}>
                             {done ? <CheckCircle2 className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
                           </div>
                           <div>
-                            <h4 className="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-cyan-400 transition">
-                              {lesson.title}
-                            </h4>
+                            <h4 className="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-cyan-400 transition">{lesson.title}</h4>
                             <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-                              <span className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" /> {lesson.durationMinutes}m
-                              </span>
+                              <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {lesson.durationMinutes}m</span>
                               <span>•</span>
-                              <span className="text-amber-400 font-mono">+{lesson.xpReward} XP</span>
+                              <span className="text-amber-400 font-mono">+{xpReward} XP</span>
                             </div>
                           </div>
                         </div>
-
                         <ArrowRight className="w-4 h-4 text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition" />
                       </Link>
                     );
