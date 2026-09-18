@@ -7,8 +7,8 @@ const lesson = (
   title: string,
   summary: string,
   objective: string,
-  theory: string[],
-  codeSnippet: string,
+  theory: string[] | string,
+  codeSnippet: string = '',
   language = 'cpp',
   minutes = 25
 ) => ({
@@ -19,7 +19,7 @@ const lesson = (
   summary,
   durationMinutes: minutes,
   learningObjective: objective,
-  theory,
+  theory: Array.isArray(theory) ? theory : [theory],
   diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
   codeSnippet,
   programmingLanguage: language,
@@ -112,7 +112,7 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
       lesson('l10-robot-architecture', 'level-10-ai-robotics', 10, 'Autonomous Robot Architecture', 'Design the complete sensing, compute, control and power stack.', 'partition a robot into reliable hardware and software subsystems', 'sensors -> perception -> planner -> controller -> actuators\n             ^---------------- feedback ----------------^'),
       lesson('l10-path-planning', 'level-10-ai-robotics', 10, 'Path Planning', 'Choose and execute routes around obstacles.', 'compare waypoint following and grid-based planning', 'if (obstacleAhead) {\n  chooseSafeWaypoint();\n} else driveForward();'),
       lesson('l10-ai-decision', 'level-10-ai-robotics', 10, 'AI-Assisted Robot Decisions', 'Use learned or rule-based models without losing deterministic safety.', 'place an AI prediction inside a guarded robotics control loop', 'prediction = model(frame);\nif (confidence > 0.8) applyDecision(prediction);'),
-      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
+      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', ['Integrate all modules into a unified autonomous rover architecture.'], '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
     ]
   }
 ];
