@@ -236,6 +236,12 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     executeAction(0);
   };
 
+  // Keep stateRef up to date for animation loop optimization
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
   // Robot continuous motion integration in 3D space
   useEffect(() => {
     let animId: number;
@@ -245,8 +251,11 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const delta = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
 
-      setState(prev => {
-        if (!prev.isRunning || prev.robot.status !== 'MOVING') return prev;
+      // Performance optimization: skip dispatching React setState when idle
+      const currentState = stateRef.current;
+      if (currentState.isRunning && currentState.robot.status === 'MOVING') {
+        setState(prev => {
+          if (!prev.isRunning || prev.robot.status !== 'MOVING') return prev;
 
         const speedVal = prev.robot.speed * 0.8 * prev.speedMultiplier;
         const heading = prev.robot.rotationY;
@@ -273,6 +282,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           }
         };
       });
+      }
 
       animId = requestAnimationFrame(loop);
     };
