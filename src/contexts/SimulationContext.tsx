@@ -236,8 +236,14 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     executeAction(0);
   };
 
-  // Robot continuous motion integration in 3D space
+  // Performance Optimization (⚡ Bolt):
+  // Only run the 60fps physics/motion loop when the robot is actively moving.
+  // When idle, this eliminates ~3,600 unnecessary React setState queue dispatches per minute,
+  // reducing idle CPU usage and main-thread overhead while preserving smooth motion during simulation.
   useEffect(() => {
+    const isMoving = state.isRunning && state.robot.status === 'MOVING';
+    if (!isMoving) return;
+
     let animId: number;
     let lastTime = performance.now();
 
@@ -279,7 +285,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [state.isRunning, state.robot.status, state.speedMultiplier]);
 
   return (
     <SimulationContext.Provider
