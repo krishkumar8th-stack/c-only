@@ -1,5 +1,7 @@
 import { Course } from '../../src/types/index.js';
 
+import { CourseLesson } from '../../src/types/index.js';
+
 const lesson = (
   id: string,
   courseId: string,
@@ -7,11 +9,11 @@ const lesson = (
   title: string,
   summary: string,
   objective: string,
-  theory: string[],
-  codeSnippet: string,
+  theory: string | string[],
+  codeSnippet: string = '',
   language = 'cpp',
   minutes = 25
-) => ({
+): CourseLesson => ({
   id,
   courseId,
   level,
@@ -19,7 +21,7 @@ const lesson = (
   summary,
   durationMinutes: minutes,
   learningObjective: objective,
-  theory,
+  theory: Array.isArray(theory) ? theory : [theory],
   diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
   codeSnippet,
   programmingLanguage: language,
@@ -46,7 +48,7 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     lessons: [
       lesson('l2-voltage-current', 'level-2-electronics', 2, 'Voltage, Current & Resistance', 'Learn the three electrical quantities behind every circuit.', 'calculate and reason about basic circuit behavior using Ohm’s law', ['Voltage is electrical potential difference.', 'Current is charge flow; resistance limits current.', 'Ohm’s law is V = I × R.'], 'float voltage = current * resistance;'),
       lesson('l2-breadboard', 'level-2-electronics', 2, 'Breadboard & Grounding', 'Map breadboard rails and build clean common-ground connections.', 'wire a simple circuit with correct rails and a shared ground', ['Terminal strips connect internally in groups.', 'Power rails distribute supply voltage.', 'All modules in a robot normally need a common reference ground.'], '// +5V -> rail\n// GND -> rail\n// Signal -> GPIO'),
-      lesson('l2-led-resistor', 'level-2-electronics', 2, 'LEDs, Resistors & GPIO Loads', 'Drive an LED safely from a microcontroller.', 'choose a current-limiting resistor and control an LED', 'pinMode(13, OUTPUT);\ndigitalWrite(13, HIGH);\ndelay(500);\ndigitalWrite(13, LOW);'),
+      lesson('l2-led-resistor', 'level-2-electronics', 2, 'LEDs, Resistors & GPIO Loads', 'Drive an LED safely from a microcontroller.', 'choose a current-limiting resistor and control an LED', ['Connect LED in series with 220 ohm resistor.'], 'pinMode(13, OUTPUT);\ndigitalWrite(13, HIGH);\ndelay(500);\ndigitalWrite(13, LOW);'),
       lesson('l2-power', 'level-2-electronics', 2, 'Power Budget & Protection', 'Learn why motors and logic electronics need different power considerations.', 'estimate a robot power budget and identify unsafe connections', ['Motors can draw high startup current.', 'Use suitable external motor power and a driver.', 'Never rely on a GPIO pin to power a motor.'], 'const int motorPowerLimit = 255;\n// Driver + external motor supply required')
     ]
   },
@@ -96,10 +98,10 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     description: 'Learn the pipeline from camera frames to useful robot decisions.',
     imageUrl: '/assets/images/hero_robot_lab_1789419858544.jpg', iconName: 'ScanEye',
     lessons: [
-      lesson('l8-camera', 'level-8-computer-vision', 8, 'Camera & Image Pipeline', 'Understand frames, resolution, color and latency.', 'describe the stages from camera capture to a robot decision', 'frame = camera.read();\nif (!frame.empty()) process(frame);', 'python'),
-      lesson('l8-color', 'level-8-computer-vision', 8, 'Color Detection', 'Detect a target by thresholding its color range.', 'create a robust color mask for a simple tracking task', 'mask = cv2.inRange(hsv, lower, upper)', 'python'),
-      lesson('l8-lines', 'level-8-computer-vision', 8, 'Line & Edge Detection', 'Extract road or guide lines from an image.', 'estimate a line position and convert it into a steering error', 'edges = cv2.Canny(gray, 50, 150)', 'python'),
-      lesson('l8-vision-control', 'level-8-computer-vision', 8, 'Vision-to-Motion Control', 'Close the loop from visual error to motor commands.', 'map image error to a smooth steering correction', 'error = target_x - image_center\nturn = kp * error', 'python')
+      lesson('l8-camera', 'level-8-computer-vision', 8, 'Camera & Image Pipeline', 'Understand frames, resolution, color and latency.', 'describe the stages from camera capture to a robot decision', ['Camera frames are captured and processed sequentially.'], 'frame = camera.read();\nif (!frame.empty()) process(frame);', 'python'),
+      lesson('l8-color', 'level-8-computer-vision', 8, 'Color Detection', 'Detect a target by thresholding its color range.', 'create a robust color mask for a simple tracking task', ['Threshold color range in HSV space.'], 'mask = cv2.inRange(hsv, lower, upper)', 'python'),
+      lesson('l8-lines', 'level-8-computer-vision', 8, 'Line & Edge Detection', 'Extract road or guide lines from an image.', 'estimate a line position and convert it into a steering error', ['Use Canny edge detector to extract line features.'], 'edges = cv2.Canny(gray, 50, 150)', 'python'),
+      lesson('l8-vision-control', 'level-8-computer-vision', 8, 'Vision-to-Motion Control', 'Close the loop from visual error to motor commands.', 'map image error to a smooth steering correction', ['Convert offset error into proportional turn angle.'], 'error = target_x - image_center\nturn = kp * error', 'python')
     ]
   },
   {
@@ -109,10 +111,10 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     description: 'Capstone level covering robot architecture, AI-assisted decisions, navigation, testing and deployment.',
     imageUrl: '/assets/images/autonomous_rover_3d_1789419871575.jpg', iconName: 'BrainCircuit',
     lessons: [
-      lesson('l10-robot-architecture', 'level-10-ai-robotics', 10, 'Autonomous Robot Architecture', 'Design the complete sensing, compute, control and power stack.', 'partition a robot into reliable hardware and software subsystems', 'sensors -> perception -> planner -> controller -> actuators\n             ^---------------- feedback ----------------^'),
-      lesson('l10-path-planning', 'level-10-ai-robotics', 10, 'Path Planning', 'Choose and execute routes around obstacles.', 'compare waypoint following and grid-based planning', 'if (obstacleAhead) {\n  chooseSafeWaypoint();\n} else driveForward();'),
-      lesson('l10-ai-decision', 'level-10-ai-robotics', 10, 'AI-Assisted Robot Decisions', 'Use learned or rule-based models without losing deterministic safety.', 'place an AI prediction inside a guarded robotics control loop', 'prediction = model(frame);\nif (confidence > 0.8) applyDecision(prediction);'),
-      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
+      lesson('l10-robot-architecture', 'level-10-ai-robotics', 10, 'Autonomous Robot Architecture', 'Design the complete sensing, compute, control and power stack.', 'partition a robot into reliable hardware and software subsystems', ['Architecture defines subsystem boundaries.'], 'sensors -> perception -> planner -> controller -> actuators\n             ^---------------- feedback ----------------^'),
+      lesson('l10-path-planning', 'level-10-ai-robotics', 10, 'Path Planning', 'Choose and execute routes around obstacles.', 'compare waypoint following and grid-based planning', ['Planning computes valid paths through mapped or sensed space.'], 'if (obstacleAhead) {\n  chooseSafeWaypoint();\n} else driveForward();'),
+      lesson('l10-ai-decision', 'level-10-ai-robotics', 10, 'AI-Assisted Robot Decisions', 'Use learned or rule-based models without losing deterministic safety.', 'place an AI prediction inside a guarded robotics control loop', ['Guards surround AI inferences for deterministic safety.'], 'prediction = model(frame);\nif (confidence > 0.8) applyDecision(prediction);'),
+      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', ['Integrate perception, planning and hardware control.'], '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
     ]
   }
 ];
