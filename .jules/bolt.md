@@ -1,0 +1,3 @@
+## 2025-05-18 - Unmemoized Simulation Context & Unguarded Animation Loops
+**Learning:** In React applications with real-time 3D physics or hardware simulation, providing an unmemoized context object causes all subscribed UI components (IDE, sidebars, telemetry panels, page wrappers) to re-render whenever any state changes. Furthermore, running `requestAnimationFrame` state updates unconditionally without checking if motion is active causes continuous 60Hz React state evaluation churn even when the scene is idle.
+**Action:** Always wrap context helper methods with `useCallback`, wrap context value objects with `useMemo`, and ensure `requestAnimationFrame` state updater loops early-return or pause subscription when movement/simulation is inactive.
