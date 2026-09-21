@@ -20,7 +20,7 @@ interface WorkspaceAIPanelProps {
   onApplyCode: (newCode: string) => void;
 }
 
-export const WorkspaceAIPanel: React.FC<WorkspaceAIPanelProps> = ({
+export const WorkspaceAIPanel: React.FC<WorkspaceAIPanelProps> = React.memo(({
   currentCode,
   onApplyCode
 }) => {
@@ -387,4 +387,4 @@ void loop() {
       )}
     </div>
   );
-};
+});
