@@ -81,7 +81,7 @@ interface WorkspaceSidebarProps {
   selectedComponent: string | null;
 }
 
-export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
+export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = React.memo(({
   onAddComponentToSimulator,
   selectedComponent
 }) => {
@@ -174,4 +174,4 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       </div>
     </div>
   );
-};
+});
