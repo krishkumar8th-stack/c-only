@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { ThreeSimulatorCanvas } from '../components/simulator/ThreeSimulatorCanvas';
 import { MonacoEditorPanel } from '../components/editor/MonacoEditorPanel';
 import { WorkspaceSidebar } from '../components/workspace/WorkspaceSidebar';
@@ -154,12 +154,10 @@ export const Lab3DPage: React.FC = () => {
     setActiveCode(PRESET_CODE_SNIPPETS[key].code);
   };
 
-  const handleAddComponentToSimulator = (type: string, name: string) => {
+  const handleAddComponentToSimulator = useCallback((type: string, name: string) => {
     setSelected3DComponent(type);
-    if (!addedComponents.includes(name)) {
-      setAddedComponents(prev => [...prev, name]);
-    }
-  };
+    setAddedComponents(prev => (prev.includes(name) ? prev : [...prev, name]));
+  }, [setSelected3DComponent]);
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-3 sm:p-5 max-w-[1600px] mx-auto w-full transition-colors duration-200">
