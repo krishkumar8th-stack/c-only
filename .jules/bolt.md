@@ -1,0 +1,3 @@
+## 2025-05-20 - Skip Unnecessary State Update Dispatches in Continuous rAF Loops
+**Learning:** React Context providers containing continuous `requestAnimationFrame` loops (e.g. 3D physics/robotics animation frames) will cause high CPU overhead and React state update queue pressure if `setState` is dispatched on every frame during idle states, even if the updater function returns `prev`. Combining a `stateRef` check before `setState` with `useMemo` on context values eliminates redundant idle state dispatches and prevents unnecessary consumer re-renders.
+**Action:** Always check active motion/animation conditions via a ref before calling `setState` inside continuous `requestAnimationFrame` loops, and memoize context provider value objects.
