@@ -1,0 +1,3 @@
+## 2025-05-18 - Avoid Continuous RequestAnimationFrame Loops Invoking React State Setters When Idle
+**Learning:** In `SimulationContext.tsx`, an unconditional `requestAnimationFrame` loop was calling `setState` on every frame (60 FPS) even when idle, returning `prev` state. Calling `setState` in a high-frequency loop forces React to schedule state update evaluations unnecessarily, consuming CPU and battery.
+**Action:** Always guard `requestAnimationFrame` loops in React effects to run only when active conditions (e.g. `isRunning && status === 'MOVING'`) are met, and depend on those state flags so the animation loop is automatically torn down when idle.
