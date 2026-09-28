@@ -1,0 +1,3 @@
+## 2025-05-20 - Guarding Continuous RAF State Loops
+**Learning:** In React contexts managing physical simulation or 3D animations, initiating an unconditional `requestAnimationFrame` loop on mount that invokes `setState` on every tick causes React's state update queue to process callbacks continuously at 60-144 FPS even when idle. Even if `setState` returns the same state reference, the overhead of scheduling RAF and processing state callbacks on every frame consumes significant CPU/battery resources.
+**Action:** Always guard continuous animation `useEffect` hooks with state conditions (`if (!state.isRunning || status !== 'MOVING') return;`) so that `requestAnimationFrame` and `setState` calls only execute when active motion is taking place.

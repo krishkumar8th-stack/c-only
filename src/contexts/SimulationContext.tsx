@@ -236,8 +236,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     executeAction(0);
   };
 
-  // Robot continuous motion integration in 3D space
+  // ⚡ Bolt Optimization: Only run continuous motion RAF loop when robot is actively MOVING
+  // Prevents scheduling requestAnimationFrame and calling React setState 60-144 times/sec while IDLE
   useEffect(() => {
+    if (!state.isRunning || state.robot.status !== 'MOVING') {
+      return;
+    }
+
     let animId: number;
     let lastTime = performance.now();
 
@@ -279,7 +284,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [state.isRunning, state.robot.status, state.speedMultiplier]);
 
   return (
     <SimulationContext.Provider
