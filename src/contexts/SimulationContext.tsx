@@ -236,6 +236,10 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     executeAction(0);
   };
 
+  // Keep stateRef up-to-date to check status without causing re-renders
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
   // Robot continuous motion integration in 3D space
   useEffect(() => {
     let animId: number;
@@ -245,34 +249,38 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const delta = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
 
-      setState(prev => {
-        if (!prev.isRunning || prev.robot.status !== 'MOVING') return prev;
+      // Only invoke setState if simulation is running and robot is active to prevent idle state update queuing (60-120 FPS)
+      const current = stateRef.current;
+      if (current.isRunning && current.robot.status === 'MOVING') {
+        setState(prev => {
+          if (!prev.isRunning || prev.robot.status !== 'MOVING') return prev;
 
-        const speedVal = prev.robot.speed * 0.8 * prev.speedMultiplier;
-        const heading = prev.robot.rotationY;
+          const speedVal = prev.robot.speed * 0.8 * prev.speedMultiplier;
+          const heading = prev.robot.rotationY;
 
-        // Move along heading
-        const newX = prev.robot.x - Math.sin(heading) * speedVal * delta;
-        const newZ = prev.robot.z - Math.cos(heading) * speedVal * delta;
+          // Move along heading
+          const newX = prev.robot.x - Math.sin(heading) * speedVal * delta;
+          const newZ = prev.robot.z - Math.cos(heading) * speedVal * delta;
 
-        // Calculate dynamic distance to obstacle
-        const dx = prev.obstacle.x - newX;
-        const dz = prev.obstacle.z - newZ;
-        const distCm = Math.max(2, Math.round(Math.sqrt(dx * dx + dz * dz) * 10));
+          // Calculate dynamic distance to obstacle
+          const dx = prev.obstacle.x - newX;
+          const dz = prev.obstacle.z - newZ;
+          const distCm = Math.max(2, Math.round(Math.sqrt(dx * dx + dz * dz) * 10));
 
-        return {
-          ...prev,
-          robot: {
-            ...prev.robot,
-            x: newX,
-            z: newZ
-          },
-          obstacle: {
-            ...prev.obstacle,
-            distanceToRobot: distCm
-          }
-        };
-      });
+          return {
+            ...prev,
+            robot: {
+              ...prev.robot,
+              x: newX,
+              z: newZ
+            },
+            obstacle: {
+              ...prev.obstacle,
+              distanceToRobot: distCm
+            }
+          };
+        });
+      }
 
       animId = requestAnimationFrame(loop);
     };

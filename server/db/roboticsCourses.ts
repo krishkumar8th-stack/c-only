@@ -46,7 +46,7 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     lessons: [
       lesson('l2-voltage-current', 'level-2-electronics', 2, 'Voltage, Current & Resistance', 'Learn the three electrical quantities behind every circuit.', 'calculate and reason about basic circuit behavior using Ohm’s law', ['Voltage is electrical potential difference.', 'Current is charge flow; resistance limits current.', 'Ohm’s law is V = I × R.'], 'float voltage = current * resistance;'),
       lesson('l2-breadboard', 'level-2-electronics', 2, 'Breadboard & Grounding', 'Map breadboard rails and build clean common-ground connections.', 'wire a simple circuit with correct rails and a shared ground', ['Terminal strips connect internally in groups.', 'Power rails distribute supply voltage.', 'All modules in a robot normally need a common reference ground.'], '// +5V -> rail\n// GND -> rail\n// Signal -> GPIO'),
-      lesson('l2-led-resistor', 'level-2-electronics', 2, 'LEDs, Resistors & GPIO Loads', 'Drive an LED safely from a microcontroller.', 'choose a current-limiting resistor and control an LED', 'pinMode(13, OUTPUT);\ndigitalWrite(13, HIGH);\ndelay(500);\ndigitalWrite(13, LOW);'),
+      lesson('l2-led-resistor', 'level-2-electronics', 2, 'LEDs, Resistors & GPIO Loads', 'Drive an LED safely from a microcontroller.', 'choose a current-limiting resistor and control an LED', ['LEDs require current-limiting resistors.', 'GPIO pins output HIGH or LOW.'], 'pinMode(13, OUTPUT);\ndigitalWrite(13, HIGH);\ndelay(500);\ndigitalWrite(13, LOW);'),
       lesson('l2-power', 'level-2-electronics', 2, 'Power Budget & Protection', 'Learn why motors and logic electronics need different power considerations.', 'estimate a robot power budget and identify unsafe connections', ['Motors can draw high startup current.', 'Use suitable external motor power and a driver.', 'Never rely on a GPIO pin to power a motor.'], 'const int motorPowerLimit = 255;\n// Driver + external motor supply required')
     ]
   },
@@ -58,9 +58,9 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     imageUrl: '/assets/images/servo.jpg', iconName: 'Cog',
     lessons: [
       lesson('l5-dc-motor', 'level-5-actuators', 5, 'DC Motor Fundamentals', 'Understand speed, torque, polarity and current draw.', 'control a DC motor through a motor driver rather than a GPIO pin', ['A motor converts electrical energy into rotation.', 'Speed is commonly controlled with PWM.', 'A driver provides the current path and switching needed by the motor.'], 'analogWrite(ENA, 180);\ndigitalWrite(IN1, HIGH);\ndigitalWrite(IN2, LOW);'),
-      lesson('l5-hbridge', 'level-5-actuators', 5, 'H-Bridge & Direction Control', 'Reverse motor polarity electronically with an H-bridge.', 'command forward, reverse and stop states safely', 'digitalWrite(IN1, HIGH);\ndigitalWrite(IN2, LOW); // forward\n\n// reverse\ndigitalWrite(IN1, LOW);\ndigitalWrite(IN2, HIGH);'),
-      lesson('l5-servo', 'level-5-actuators', 5, 'Servo Position Control', 'Use pulse-based control for a precise angle.', 'position a servo for steering, scanning or a gripper', '#include <Servo.h>\nServo arm;\narm.attach(9);\narm.write(90);'),
-      lesson('l5-differential-drive', 'level-5-actuators', 5, 'Differential Drive', 'Combine two wheels to move, turn and pivot.', 'translate left/right wheel speeds into robot motion', 'leftSpeed = 180;\nrightSpeed = 180; // forward\n\nleftSpeed = 100;\nrightSpeed = 200; // turn')
+      lesson('l5-hbridge', 'level-5-actuators', 5, 'H-Bridge & Direction Control', 'Reverse motor polarity electronically with an H-bridge.', 'command forward, reverse and stop states safely', ['An H-bridge switches polarity to reverse DC motor rotation.', 'Enable pins control speed via PWM.'], 'digitalWrite(IN1, HIGH);\ndigitalWrite(IN2, LOW);'),
+      lesson('l5-servo', 'level-5-actuators', 5, 'Servo Position Control', 'Use pulse-based control for a precise angle.', 'position a servo for steering, scanning or a gripper', ['Servos use PWM pulses to set shaft position.', 'Standard hobby servos rotate 0 to 180 degrees.'], '#include <Servo.h>\nServo arm;\narm.attach(9);\narm.write(90);'),
+      lesson('l5-differential-drive', 'level-5-actuators', 5, 'Differential Drive', 'Combine two wheels to move, turn and pivot.', 'translate left/right wheel speeds into robot motion', ['Differential drive controls two independent wheels.', 'Varying relative wheel speeds produces turning.'], 'leftSpeed = 180;\nrightSpeed = 180;')
     ]
   },
   {
@@ -70,10 +70,10 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     description: 'Learn reliable data exchange between controllers, sensors, computers and remote interfaces.',
     imageUrl: '/assets/images/esp32.jpg', iconName: 'Wifi',
     lessons: [
-      lesson('l6-serial', 'level-6-communication', 6, 'UART Serial Communication', 'Debug and exchange text/data over serial.', 'send telemetry and commands through a serial connection', 'Serial.begin(115200);\nSerial.println("ROBOT READY");'),
-      lesson('l6-i2c', 'level-6-communication', 6, 'I2C Sensors & Displays', 'Connect multiple peripherals using addresses and SDA/SCL.', 'read a shared I2C bus and reason about device addresses', '#include <Wire.h>\nWire.begin();\nWire.beginTransmission(0x3C);\nWire.endTransmission();'),
-      lesson('l6-spi', 'level-6-communication', 6, 'SPI & Fast Peripherals', 'Understand clocked full-duplex communication for fast devices.', 'choose SPI when a peripheral needs higher throughput', 'SPI.begin();\ndigitalWrite(CS, LOW);\n// transfer data\ndigitalWrite(CS, HIGH);'),
-      lesson('l6-wifi', 'level-6-communication', 6, 'Wi-Fi Telemetry', 'Send robot status to a local network.', 'publish sensor and motion data over Wi-Fi', '#include <WiFi.h>\nWiFi.begin(ssid, password);\nwhile (WiFi.status() != WL_CONNECTED) delay(100);')
+      lesson('l6-serial', 'level-6-communication', 6, 'UART Serial Communication', 'Debug and exchange text/data over serial.', 'send telemetry and commands through a serial connection', ['UART serial exchanges data asynchronously.', 'Set matching baud rates on sender and receiver.'], 'Serial.begin(115200);\nSerial.println("ROBOT READY");'),
+      lesson('l6-i2c', 'level-6-communication', 6, 'I2C Sensors & Displays', 'Connect multiple peripherals using addresses and SDA/SCL.', 'read a shared I2C bus and reason about device addresses', ['I2C uses SDA and SCL lines.', 'Multiple devices share the bus via addresses.'], '#include <Wire.h>\nWire.begin();\nWire.beginTransmission(0x3C);\nWire.endTransmission();'),
+      lesson('l6-spi', 'level-6-communication', 6, 'SPI & Fast Peripherals', 'Understand clocked full-duplex communication for fast devices.', 'choose SPI when a peripheral needs higher throughput', ['SPI uses MOSI, MISO, SCK and CS lines.', 'SPI provides higher speed than I2C.'], 'SPI.begin();\ndigitalWrite(CS, LOW);\ndigitalWrite(CS, HIGH);'),
+      lesson('l6-wifi', 'level-6-communication', 6, 'Wi-Fi Telemetry', 'Send robot status to a local network.', 'publish sensor and motion data over Wi-Fi', ['Wi-Fi enables wireless telemetry.', 'Send JSON or HTTP requests over local network.'], '#include <WiFi.h>\nWiFi.begin(ssid, password);')
     ]
   },
   {
@@ -83,10 +83,10 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     description: 'Move beyond delay-based sketches into structured embedded control software.',
     imageUrl: '/assets/images/arduino_uno.jpg', iconName: 'Cpu',
     lessons: [
-      lesson('l7-millis', 'level-7-embedded', 7, 'Non-Blocking Timing', 'Replace long delays with timestamp-based scheduling.', 'run multiple robot tasks without freezing the controller', 'unsigned long now = millis();\nif (now - last >= 100) {\n  last = now;\n  readSensors();\n}'),
-      lesson('l7-state-machine', 'level-7-embedded', 7, 'Finite State Machines', 'Model robot behavior as explicit states and transitions.', 'design states such as IDLE, SEARCH, DRIVE and AVOID', 'enum State { IDLE, DRIVE, AVOID };\nState state = IDLE;'),
-      lesson('l7-interrupts', 'level-7-embedded', 7, 'Interrupts & Events', 'React quickly to external events without polling everything.', 'identify when an interrupt-driven design is appropriate', 'volatile bool event = false;\nvoid onEvent() { event = true; }'),
-      lesson('l7-faults', 'level-7-embedded', 7, 'Fault Detection & Safe Stop', 'Design robots that fail safely when sensors or motors misbehave.', 'detect invalid readings and enter a safe stop state', 'if (sensorFault || overCurrent) {\n  stopMotors();\n  state = IDLE;\n}')
+      lesson('l7-millis', 'level-7-embedded', 7, 'Non-Blocking Timing', 'Replace long delays with timestamp-based scheduling.', 'run multiple robot tasks without freezing the controller', ['millis() provides millisecond timestamps.', 'Non-blocking timers allow concurrent operations.'], 'unsigned long now = millis();\nif (now - last >= 100) {\n  last = now;\n  readSensors();\n}'),
+      lesson('l7-state-machine', 'level-7-embedded', 7, 'Finite State Machines', 'Model robot behavior as explicit states and transitions.', 'design states such as IDLE, SEARCH, DRIVE and AVOID', ['State machines clarify complex logic.', 'Transitions occur on sensor events.'], 'enum State { IDLE, DRIVE, AVOID };\nState state = IDLE;'),
+      lesson('l7-interrupts', 'level-7-embedded', 7, 'Interrupts & Events', 'React quickly to external events without polling everything.', 'identify when an interrupt-driven design is appropriate', ['Interrupts trigger immediately on pin state change.', 'Keep interrupt service routines short.'], 'volatile bool event = false;\nvoid onEvent() { event = true; }'),
+      lesson('l7-faults', 'level-7-embedded', 7, 'Fault Detection & Safe Stop', 'Design robots that fail safely when sensors or motors misbehave.', 'detect invalid readings and enter a safe stop state', ['Validate sensor readings before acting.', 'Enter safe stop on abnormal telemetry.'], 'if (sensorFault) {\n  stopMotors();\n}')
     ]
   },
   {
@@ -96,10 +96,10 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     description: 'Learn the pipeline from camera frames to useful robot decisions.',
     imageUrl: '/assets/images/hero_robot_lab_1789419858544.jpg', iconName: 'ScanEye',
     lessons: [
-      lesson('l8-camera', 'level-8-computer-vision', 8, 'Camera & Image Pipeline', 'Understand frames, resolution, color and latency.', 'describe the stages from camera capture to a robot decision', 'frame = camera.read();\nif (!frame.empty()) process(frame);', 'python'),
-      lesson('l8-color', 'level-8-computer-vision', 8, 'Color Detection', 'Detect a target by thresholding its color range.', 'create a robust color mask for a simple tracking task', 'mask = cv2.inRange(hsv, lower, upper)', 'python'),
-      lesson('l8-lines', 'level-8-computer-vision', 8, 'Line & Edge Detection', 'Extract road or guide lines from an image.', 'estimate a line position and convert it into a steering error', 'edges = cv2.Canny(gray, 50, 150)', 'python'),
-      lesson('l8-vision-control', 'level-8-computer-vision', 8, 'Vision-to-Motion Control', 'Close the loop from visual error to motor commands.', 'map image error to a smooth steering correction', 'error = target_x - image_center\nturn = kp * error', 'python')
+      lesson('l8-camera', 'level-8-computer-vision', 8, 'Camera & Image Pipeline', 'Understand frames, resolution, color and latency.', 'describe the stages from camera capture to a robot decision', ['Camera captures RGB video frames.', 'Preprocess frames before analysis.'], 'frame = camera.read()\nif not frame.empty(): process(frame)', 'python'),
+      lesson('l8-color', 'level-8-computer-vision', 8, 'Color Detection', 'Detect a target by thresholding its color range.', 'create a robust color mask for a simple tracking task', ['HSV color space separates hue from lighting.', 'Thresholding generates binary masks.'], 'mask = cv2.inRange(hsv, lower, upper)', 'python'),
+      lesson('l8-lines', 'level-8-computer-vision', 8, 'Line & Edge Detection', 'Extract road or guide lines from an image.', 'estimate a line position and convert it into a steering error', ['Canny edge detector finds object boundaries.', 'Hough transform extracts line segments.'], 'edges = cv2.Canny(gray, 50, 150)', 'python'),
+      lesson('l8-vision-control', 'level-8-computer-vision', 8, 'Vision-to-Motion Control', 'Close the loop from visual error to motor commands.', 'map image error to a smooth steering correction', ['Calculate target offset from image center.', 'Proportional control adjusts steering.'], 'error = target_x - image_center\nturn = kp * error', 'python')
     ]
   },
   {
@@ -109,10 +109,10 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
     description: 'Capstone level covering robot architecture, AI-assisted decisions, navigation, testing and deployment.',
     imageUrl: '/assets/images/autonomous_rover_3d_1789419871575.jpg', iconName: 'BrainCircuit',
     lessons: [
-      lesson('l10-robot-architecture', 'level-10-ai-robotics', 10, 'Autonomous Robot Architecture', 'Design the complete sensing, compute, control and power stack.', 'partition a robot into reliable hardware and software subsystems', 'sensors -> perception -> planner -> controller -> actuators\n             ^---------------- feedback ----------------^'),
-      lesson('l10-path-planning', 'level-10-ai-robotics', 10, 'Path Planning', 'Choose and execute routes around obstacles.', 'compare waypoint following and grid-based planning', 'if (obstacleAhead) {\n  chooseSafeWaypoint();\n} else driveForward();'),
-      lesson('l10-ai-decision', 'level-10-ai-robotics', 10, 'AI-Assisted Robot Decisions', 'Use learned or rule-based models without losing deterministic safety.', 'place an AI prediction inside a guarded robotics control loop', 'prediction = model(frame);\nif (confidence > 0.8) applyDecision(prediction);'),
-      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
+      lesson('l10-robot-architecture', 'level-10-ai-robotics', 10, 'Autonomous Robot Architecture', 'Design the complete sensing, compute, control and power stack.', 'partition a robot into reliable hardware and software subsystems', ['Modular architecture separates perception, planning and control.', 'Hardware safeguards prevent software runaways.'], 'sensors -> perception -> planner -> controller'),
+      lesson('l10-path-planning', 'level-10-ai-robotics', 10, 'Path Planning', 'Choose and execute routes around obstacles.', 'compare waypoint following and grid-based planning', ['Path planners search for collision-free routes.', 'Dynamic obstacle avoidance updates paths in real time.'], 'if (obstacleAhead) chooseSafeWaypoint();'),
+      lesson('l10-ai-decision', 'level-10-ai-robotics', 10, 'AI-Assisted Robot Decisions', 'Use learned or rule-based models without losing deterministic safety.', 'place an AI prediction inside a guarded robotics control loop', ['Machine learning models predict targets.', 'Guard conditions ensure physical safety.'], 'if (confidence > 0.8) applyDecision(prediction);'),
+      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', ['Integrate sensing, drive motors and communication.', 'Test edge cases under varying conditions.'], 'readSensors(); perceive(); plan(); control();', 'cpp', 45)
     ]
   }
 ];

@@ -4,8 +4,15 @@ import * as THREE from 'three';
  * Creates high-detail procedural canvas textures for the 3D lab environment
  */
 
+// Module-level caches for static procedural canvas textures
+let esdMatTextureCache: THREE.CanvasTexture | null = null;
+let arduinoSilkscreenTextureCache: THREE.CanvasTexture | null = null;
+let breadboardTextureCache: THREE.CanvasTexture | null = null;
+
 // 1. Procedural ESD Anti-Static Lab Benchtop Mat Texture
 export function createESDMatTexture(): THREE.CanvasTexture {
+  if (esdMatTextureCache) return esdMatTextureCache;
+
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
@@ -78,11 +85,14 @@ export function createESDMatTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
+  esdMatTextureCache = texture;
   return texture;
 }
 
 // 2. Arduino Uno PCB Silkscreen Texture
 export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
+  if (arduinoSilkscreenTextureCache) return arduinoSilkscreenTextureCache;
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 384;
@@ -150,11 +160,14 @@ export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
+  arduinoSilkscreenTextureCache = texture;
   return texture;
 }
 
 // 3. Realistic Solderless Breadboard Canvas Texture
 export function createBreadboardTexture(): THREE.CanvasTexture {
+  if (breadboardTextureCache) return breadboardTextureCache;
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -222,6 +235,7 @@ export function createBreadboardTexture(): THREE.CanvasTexture {
   }
 
   const texture = new THREE.CanvasTexture(canvas);
+  breadboardTextureCache = texture;
   return texture;
 }
 
