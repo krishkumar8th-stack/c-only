@@ -1,0 +1,3 @@
+## 2025-05-10 - Guarding Continuous RAF State Updates and Context Value Memoization
+**Learning:** In 3D simulation React applications, running a continuous `requestAnimationFrame` loop that calls `setState` every frame (even when returning unchanged state) forces React fiber reconciliation checks on every tick (60-144 FPS). Combined with unmemoized context provider values, this triggers unnecessary re-render checks across all consuming workspace panels.
+**Action:** Use a `stateRef` inside continuous animation frame loops to check motion status before invoking `setState`, and wrap context value objects and callbacks with `useMemo` and `useCallback`.
