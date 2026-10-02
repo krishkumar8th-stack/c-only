@@ -7,9 +7,9 @@ const lesson = (
   title: string,
   summary: string,
   objective: string,
-  theory: string[],
-  codeSnippet: string,
-  language = 'cpp',
+  theory: string[] | string = [],
+  codeSnippet = '',
+  language: string | number = 'cpp',
   minutes = 25
 ) => ({
   id,
@@ -17,12 +17,12 @@ const lesson = (
   level,
   title,
   summary,
-  durationMinutes: minutes,
+  durationMinutes: typeof language === 'number' ? language : minutes,
   learningObjective: objective,
-  theory,
+  theory: Array.isArray(theory) ? theory : [summary],
   diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
-  codeSnippet,
-  programmingLanguage: language,
+  codeSnippet: typeof theory === 'string' ? theory : codeSnippet,
+  programmingLanguage: typeof language === 'string' ? language : 'cpp',
   quiz: [
     { question: `What is the main idea in ${title}?`, options: ['Connect inputs, logic and outputs safely', 'Ignore power requirements', 'Use every pin at once', 'Skip testing'], correctIndex: 0, explanation: 'Robotics systems are built by connecting sensing, computation and actuation with safe power and repeatable testing.' },
     { question: 'What should you do before changing wiring?', options: ['Disconnect power', 'Increase voltage', 'Short the rails', 'Remove ground'], correctIndex: 0, explanation: 'Disconnecting power reduces the chance of damaging components while rewiring.' }
