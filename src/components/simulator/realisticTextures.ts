@@ -1,11 +1,21 @@
 import * as THREE from 'three';
 
 /**
- * Creates high-detail procedural canvas textures for the 3D lab environment
+ * Creates high-detail procedural canvas textures for the 3D lab environment.
+ * Cached module-level instances prevent redundant canvas allocations, CPU drawing
+ * loops (e.g. 3,000 noise pixel loop iterations), and GPU texture re-uploads.
  */
+
+let cachedESDMatTexture: THREE.CanvasTexture | null = null;
+let cachedArduinoSilkscreenTexture: THREE.CanvasTexture | null = null;
+let cachedBreadboardTexture: THREE.CanvasTexture | null = null;
 
 // 1. Procedural ESD Anti-Static Lab Benchtop Mat Texture
 export function createESDMatTexture(): THREE.CanvasTexture {
+  if (cachedESDMatTexture) {
+    return cachedESDMatTexture.clone();
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
@@ -78,11 +88,16 @@ export function createESDMatTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
-  return texture;
+  cachedESDMatTexture = texture;
+  return texture.clone();
 }
 
 // 2. Arduino Uno PCB Silkscreen Texture
 export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
+  if (cachedArduinoSilkscreenTexture) {
+    return cachedArduinoSilkscreenTexture.clone();
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 384;
@@ -150,11 +165,16 @@ export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
-  return texture;
+  cachedArduinoSilkscreenTexture = texture;
+  return texture.clone();
 }
 
 // 3. Realistic Solderless Breadboard Canvas Texture
 export function createBreadboardTexture(): THREE.CanvasTexture {
+  if (cachedBreadboardTexture) {
+    return cachedBreadboardTexture.clone();
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -222,7 +242,8 @@ export function createBreadboardTexture(): THREE.CanvasTexture {
   }
 
   const texture = new THREE.CanvasTexture(canvas);
-  return texture;
+  cachedBreadboardTexture = texture;
+  return texture.clone();
 }
 
 // 4. Oscilloscope Waveform Screen Dynamic Canvas Texture
