@@ -1,0 +1,3 @@
+## 2026-10-04 - Memoizing React Context Callbacks in 60 FPS 3D Simulation Loops
+**Learning:** In a React application running continuous 3D canvas animation loops (`requestAnimationFrame` updating state at 60 FPS), inline context value objects and un-memoized context handler functions trigger continuous re-allocation of object references and re-render propagation to all downstream consumers.
+**Action:** Always wrap context callback handlers in `useCallback` and wrap context provider `value` objects in `useMemo`. Use `useRef` for mutable state references inside handlers to keep callback dependencies stable across high-frequency animation frames.
