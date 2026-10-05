@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import * as THREE from 'three';
 import { useSimulation } from '../../contexts/SimulationContext';
 import {
@@ -741,7 +741,9 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     }
   };
 
-  const compInfo = getComponentInfo(selected3DComponent);
+  // Optimization: Memoize component pinout metadata calculations to avoid
+  // re-allocating new objects and pin arrays on every frame (~60 FPS) during simulation runs.
+  const compInfo = useMemo(() => getComponentInfo(selected3DComponent), [selected3DComponent]);
 
   return (
     <div className={`relative w-full ${heightClass} bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl`}>
