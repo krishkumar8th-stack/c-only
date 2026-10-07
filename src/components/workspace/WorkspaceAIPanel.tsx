@@ -20,7 +20,9 @@ interface WorkspaceAIPanelProps {
   onApplyCode: (newCode: string) => void;
 }
 
-export const WorkspaceAIPanel: React.FC<WorkspaceAIPanelProps> = ({
+// Memoized to prevent expensive re-renders of the AI Copilot panel (chat history, SVG icons, debug drawers)
+// when parent workspace updates during high-frequency 60 FPS simulation ticks.
+export const WorkspaceAIPanel: React.FC<WorkspaceAIPanelProps> = React.memo(({
   currentCode,
   onApplyCode
 }) => {
@@ -387,4 +389,6 @@ void loop() {
       )}
     </div>
   );
-};
+});
+
+WorkspaceAIPanel.displayName = 'WorkspaceAIPanel';

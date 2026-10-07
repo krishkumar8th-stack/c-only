@@ -27,7 +27,8 @@ interface MonacoEditorPanelProps {
   challengeProblem?: string;
 }
 
-export const MonacoEditorPanel: React.FC<MonacoEditorPanelProps> = ({
+// Memoized to avoid re-rendering Monaco Editor wrapper on high-frequency simulation state updates
+export const MonacoEditorPanel: React.FC<MonacoEditorPanelProps> = React.memo(({
   initialCode = `// Arduino C++ Robotics Code
 #include <Servo.h>
 
@@ -440,4 +441,6 @@ void loop() {
       </div>
     </div>
   );
-};
+});
+
+MonacoEditorPanel.displayName = 'MonacoEditorPanel';
