@@ -81,7 +81,9 @@ interface WorkspaceSidebarProps {
   selectedComponent: string | null;
 }
 
-export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
+// Memoized to prevent unnecessary re-renders of the component library palette (5 categories, 20+ cards)
+// when parent workspace updates during high-frequency 60 FPS simulation ticks.
+export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = React.memo(({
   onAddComponentToSimulator,
   selectedComponent
 }) => {
@@ -174,4 +176,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       </div>
     </div>
   );
-};
+});
+
+WorkspaceSidebar.displayName = 'WorkspaceSidebar';

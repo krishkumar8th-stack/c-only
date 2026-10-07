@@ -1,0 +1,3 @@
+## 2025-05-18 - 60 FPS Context Simulation Updates & Subtree Memoization
+**Learning:** High-frequency 60 FPS state updates in `SimulationContext` (e.g. robot position updates during animation loops) trigger re-renders of top-level IDE pages (`Lab3DPage`). Unmemoized child components (`WorkspaceSidebar`, `WorkspaceAIPanel`, `MonacoEditorPanel`, `ThreeSimulatorCanvas`) re-evaluate their entire virtual DOM subtree on every single animation tick.
+**Action:** Always wrap heavy workspace panels in `React.memo` and stabilize parent callbacks with `useCallback` when consumed alongside high-frequency React contexts.

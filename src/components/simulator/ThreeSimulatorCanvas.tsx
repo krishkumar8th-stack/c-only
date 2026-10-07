@@ -22,7 +22,8 @@ interface ThreeSimulatorCanvasProps {
   showToolbar?: boolean;
 }
 
-export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
+// Memoized to prevent Three.js container re-creation when parent components re-render
+export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = React.memo(({
   onSelectComponent,
   heightClass = 'h-[540px]',
   showToolbar = true
@@ -938,4 +939,6 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       )}
     </div>
   );
-};
+});
+
+ThreeSimulatorCanvas.displayName = 'ThreeSimulatorCanvas';
