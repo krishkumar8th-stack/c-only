@@ -482,25 +482,20 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     };
 
     const onPointerMove = (e: MouseEvent) => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      // Avoid calling getBoundingClientRect() on every mousemove to prevent layout thrashing
+      if (!isDragging.current) return;
 
-      mouse.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      const deltaX = e.clientX - previousMousePosition.current.x;
+      const deltaY = e.clientY - previousMousePosition.current.y;
 
-      if (isDragging.current) {
-        const deltaX = e.clientX - previousMousePosition.current.x;
-        const deltaY = e.clientY - previousMousePosition.current.y;
+      cameraSpherical.current.theta -= deltaX * 0.008;
+      cameraSpherical.current.phi = Math.max(
+        0.1,
+        Math.min(Math.PI / 2 - 0.05, cameraSpherical.current.phi - deltaY * 0.008)
+      );
 
-        cameraSpherical.current.theta -= deltaX * 0.008;
-        cameraSpherical.current.phi = Math.max(
-          0.1,
-          Math.min(Math.PI / 2 - 0.05, cameraSpherical.current.phi - deltaY * 0.008)
-        );
-
-        updateCameraPosition();
-        previousMousePosition.current = { x: e.clientX, y: e.clientY };
-      }
+      updateCameraPosition();
+      previousMousePosition.current = { x: e.clientX, y: e.clientY };
     };
 
     const onPointerUp = () => {
@@ -516,8 +511,14 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       updateCameraPosition();
     };
 
-    const onClick = () => {
-      if (!cameraRef.current || !sceneRef.current) return;
+    const onClick = (e: MouseEvent) => {
+      if (!cameraRef.current || !sceneRef.current || !containerRef.current) return;
+
+      // Compute raycaster normalized mouse coordinates on actual click event
+      const rect = containerRef.current.getBoundingClientRect();
+      mouse.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
       raycaster.current.setFromCamera(mouse.current, cameraRef.current);
       const intersects = raycaster.current.intersectObjects(sceneRef.current.children, true);
 
