@@ -236,6 +236,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     executeAction(0);
   };
 
+  // Ref tracking whether continuous motion state updates are required
+  const isMovingRef = useRef(false);
+
+  useEffect(() => {
+    isMovingRef.current = Boolean(state.isRunning && state.robot.status === 'MOVING');
+  }, [state.isRunning, state.robot.status]);
+
   // Robot continuous motion integration in 3D space
   useEffect(() => {
     let animId: number;
@@ -244,6 +251,12 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const loop = (time: number) => {
       const delta = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
+
+      // Early return if robot is idle/not moving to avoid unnecessary 60-120Hz setState calls
+      if (!isMovingRef.current) {
+        animId = requestAnimationFrame(loop);
+        return;
+      }
 
       setState(prev => {
         if (!prev.isRunning || prev.robot.status !== 'MOVING') return prev;
