@@ -4,8 +4,17 @@ import * as THREE from 'three';
  * Creates high-detail procedural canvas textures for the 3D lab environment
  */
 
-// 1. Procedural ESD Anti-Static Lab Benchtop Mat Texture
+// Cached texture instances to avoid costly canvas creation and redraws on re-renders
+let cachedESDMatTexture: THREE.CanvasTexture | null = null;
+let cachedArduinoSilkscreenTexture: THREE.CanvasTexture | null = null;
+let cachedBreadboardTexture: THREE.CanvasTexture | null = null;
+
+// 1. Procedural ESD Anti-Static Lab Benchtop Mat Texture (Memoized)
 export function createESDMatTexture(): THREE.CanvasTexture {
+  if (cachedESDMatTexture) {
+    return cachedESDMatTexture;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
@@ -78,11 +87,16 @@ export function createESDMatTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
+  cachedESDMatTexture = texture;
   return texture;
 }
 
-// 2. Arduino Uno PCB Silkscreen Texture
+// 2. Arduino Uno PCB Silkscreen Texture (Memoized)
 export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
+  if (cachedArduinoSilkscreenTexture) {
+    return cachedArduinoSilkscreenTexture;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 384;
@@ -150,11 +164,16 @@ export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
+  cachedArduinoSilkscreenTexture = texture;
   return texture;
 }
 
-// 3. Realistic Solderless Breadboard Canvas Texture
+// 3. Realistic Solderless Breadboard Canvas Texture (Memoized)
 export function createBreadboardTexture(): THREE.CanvasTexture {
+  if (cachedBreadboardTexture) {
+    return cachedBreadboardTexture;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -222,6 +241,7 @@ export function createBreadboardTexture(): THREE.CanvasTexture {
   }
 
   const texture = new THREE.CanvasTexture(canvas);
+  cachedBreadboardTexture = texture;
   return texture;
 }
 
