@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useSimulation } from '../../contexts/SimulationContext';
 import {
@@ -741,7 +741,11 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     }
   };
 
-  const compInfo = getComponentInfo(selected3DComponent);
+  // Memoize component info lookup to prevent object allocation overhead on high-frequency simulation state updates
+  const compInfo = useMemo(
+    () => getComponentInfo(selected3DComponent),
+    [selected3DComponent]
+  );
 
   return (
     <div className={`relative w-full ${heightClass} bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl`}>
