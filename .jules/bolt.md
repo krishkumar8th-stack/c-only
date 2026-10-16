@@ -1,0 +1,3 @@
+## 2025-05-18 - Canvas Texture Caching in Three.js Simulation
+**Learning:** Procedural canvas textures generated via standard HTML5 Canvas 2D API (`createESDMatTexture`, `createArduinoSilkscreenTexture`, `createBreadboardTexture`) perform expensive noise iteration (e.g. 3000 loop operations) and multi-pass line/ruler rendering on every invocation. When components re-instantiate 3D lab equipment, regenerating these textures creates unnecessary CPU rendering overhead and duplicated GPU texture allocations.
+**Action:** Always memoize / cache static procedural `THREE.CanvasTexture` instances at module level so subsequent 3D object instantiations reuse existing texture objects.
