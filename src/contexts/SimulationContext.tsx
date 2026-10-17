@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { SimulationAction, SimulationState } from '../types/index';
 
 interface SimulationContextType {
@@ -64,14 +64,15 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const actionsList = useRef<SimulationAction[]>([]);
   const actionStartTime = useRef<number>(0);
 
-  const appendLog = (text: string, type: 'info' | 'output' | 'error' = 'output') => {
+  // Memoized handlers to avoid unnecessary component re-renders
+  const appendLog = useCallback((text: string, type: 'info' | 'output' | 'error' = 'output') => {
     setState(prev => ({
       ...prev,
       serialLogs: [...prev.serialLogs.slice(-100), { timestamp: Date.now(), text, type }]
     }));
-  };
+  }, []);
 
-  const stopSimulation = () => {
+  const stopSimulation = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     setState(prev => ({
       ...prev,
@@ -88,9 +89,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }));
     appendLog('[SIMULATOR] Simulation stopped by user.', 'info');
-  };
+  }, [appendLog]);
 
-  const resetSimulation = () => {
+  const resetSimulation = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     setState({
       ...defaultSimulationState,
@@ -98,9 +99,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         { timestamp: Date.now(), text: '[SIMULATOR] Scene and microcontrollers reset to factory state.', type: 'info' }
       ]
     });
-  };
+  }, []);
 
-  const setObstacleDistance = (dist: number) => {
+  const setObstacleDistance = useCallback((dist: number) => {
     setState(prev => {
       // Robot is at z=prev.robot.z, obstacle at z = prev.robot.z - (dist / 10)
       const obstacleZ = prev.robot.z - (dist * 0.1);
@@ -113,13 +114,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
       };
     });
-  };
+  }, []);
 
-  const setSpeedMultiplier = (mult: number) => {
+  const setSpeedMultiplier = useCallback((mult: number) => {
     setState(prev => ({ ...prev, speedMultiplier: mult }));
-  };
+  }, []);
 
-  const runActions = (actions: SimulationAction[], userLogs?: string[]) => {
+  const runActions = useCallback((actions: SimulationAction[], userLogs?: string[]) => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
 
     if (userLogs) {
@@ -234,10 +235,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     };
 
     executeAction(0);
-  };
+  }, [appendLog]);
 
-  // Robot continuous motion integration in 3D space
+  // Optimization: Conditionally run the continuous motion animation loop ONLY when active and moving.
+  // Prevents 60-120 idle setState calls/sec when stationary, saving significant CPU resources.
   useEffect(() => {
+    if (!state.isRunning || state.robot.status !== 'MOVING') return;
+
     let animId: number;
     let lastTime = performance.now();
 
@@ -279,24 +283,35 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [state.isRunning, state.robot.status]);
+
+  // Memoize context value to prevent unnecessary re-renders in all consuming components
+  const contextValue = useMemo(() => ({
+    state,
+    selected3DComponent,
+    cameraViewMode,
+    setSelected3DComponent,
+    setCameraViewMode,
+    runActions,
+    stopSimulation,
+    resetSimulation,
+    setObstacleDistance,
+    setSpeedMultiplier,
+    appendLog
+  }), [
+    state,
+    selected3DComponent,
+    cameraViewMode,
+    runActions,
+    stopSimulation,
+    resetSimulation,
+    setObstacleDistance,
+    setSpeedMultiplier,
+    appendLog
+  ]);
 
   return (
-    <SimulationContext.Provider
-      value={{
-        state,
-        selected3DComponent,
-        cameraViewMode,
-        setSelected3DComponent,
-        setCameraViewMode,
-        runActions,
-        stopSimulation,
-        resetSimulation,
-        setObstacleDistance,
-        setSpeedMultiplier,
-        appendLog
-      }}
-    >
+    <SimulationContext.Provider value={contextValue}>
       {children}
     </SimulationContext.Provider>
   );
