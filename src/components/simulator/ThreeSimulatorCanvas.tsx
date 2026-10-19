@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import * as THREE from 'three';
 import { useSimulation } from '../../contexts/SimulationContext';
 import {
@@ -669,8 +669,9 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     }
   }, [state]);
 
-  const getComponentInfo = (id: string | null) => {
-    switch (id) {
+  // Memoize computed component info result to prevent recreating object structures on 60fps frame renders
+  const compInfo = useMemo(() => {
+    switch (selected3DComponent) {
       case 'arduino-uno':
         return {
           title: 'Arduino Uno R3',
@@ -739,9 +740,7 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
           pins: []
         };
     }
-  };
-
-  const compInfo = getComponentInfo(selected3DComponent);
+  }, [selected3DComponent]);
 
   return (
     <div className={`relative w-full ${heightClass} bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl`}>

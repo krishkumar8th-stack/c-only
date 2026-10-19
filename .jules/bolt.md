@@ -1,0 +1,3 @@
+## 2026-09-17 - React memoization in 60fps Three.js simulation workspaces
+**Learning:** In IDE layouts combining Three.js WebGL simulation with rich React UI sidebars/panels, updating simulation state at 60fps (e.g. rover position, sonar distance telemetry) causes parent containers to re-render. Unmemoized sibling components like `WorkspaceSidebar` and unmemoized callback lookup functions like `getComponentInfo` re-render/re-allocate on every frame tick, degrading animation frame rates and CPU performance.
+**Action:** Always wrap heavy static UI components (like component libraries/sidebars) in `React.memo` and memoize static lookup functions in 3D canvas components using `useCallback` when placed alongside real-time simulation context state.
