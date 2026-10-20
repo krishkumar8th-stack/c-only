@@ -7,34 +7,47 @@ const lesson = (
   title: string,
   summary: string,
   objective: string,
-  theory: string[],
-  codeSnippet: string,
+  theoryOrCode: string[] | string,
+  codeSnippet?: string,
   language = 'cpp',
   minutes = 25
-) => ({
-  id,
-  courseId,
-  level,
-  title,
-  summary,
-  durationMinutes: minutes,
-  learningObjective: objective,
-  theory,
-  diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
-  codeSnippet,
-  programmingLanguage: language,
-  quiz: [
-    { question: `What is the main idea in ${title}?`, options: ['Connect inputs, logic and outputs safely', 'Ignore power requirements', 'Use every pin at once', 'Skip testing'], correctIndex: 0, explanation: 'Robotics systems are built by connecting sensing, computation and actuation with safe power and repeatable testing.' },
-    { question: 'What should you do before changing wiring?', options: ['Disconnect power', 'Increase voltage', 'Short the rails', 'Remove ground'], correctIndex: 0, explanation: 'Disconnecting power reduces the chance of damaging components while rewiring.' }
-  ],
-  challenge: {
-    title: `${title} Lab Challenge`,
-    prompt: `Build and test a small robotics subsystem that demonstrates ${objective.toLowerCase()}.`,
-    starterCode: codeSnippet,
-    expectedResult: 'The simulated subsystem behaves predictably and the serial output confirms the expected state.',
-    hint: 'Start with one component, verify its signal, then add the next component.'
-  }
-});
+) => {
+  const theory = Array.isArray(theoryOrCode)
+    ? theoryOrCode
+    : codeSnippet
+      ? [theoryOrCode]
+      : [summary, objective];
+  const actualCode = Array.isArray(theoryOrCode)
+    ? (codeSnippet || '')
+    : codeSnippet
+      ? codeSnippet
+      : theoryOrCode;
+
+  return {
+    id,
+    courseId,
+    level,
+    title,
+    summary,
+    durationMinutes: minutes,
+    learningObjective: objective,
+    theory,
+    diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
+    codeSnippet: actualCode,
+    programmingLanguage: language,
+    quiz: [
+      { question: `What is the main idea in ${title}?`, options: ['Connect inputs, logic and outputs safely', 'Ignore power requirements', 'Use every pin at once', 'Skip testing'], correctIndex: 0, explanation: 'Robotics systems are built by connecting sensing, computation and actuation with safe power and repeatable testing.' },
+      { question: 'What should you do before changing wiring?', options: ['Disconnect power', 'Increase voltage', 'Short the rails', 'Remove ground'], correctIndex: 0, explanation: 'Disconnecting power reduces the chance of damaging components while rewiring.' }
+    ],
+    challenge: {
+      title: `${title} Lab Challenge`,
+      prompt: `Build and test a small robotics subsystem that demonstrates ${objective.toLowerCase()}.`,
+      starterCode: actualCode,
+      expectedResult: 'The simulated subsystem behaves predictably and the serial output confirms the expected state.',
+      hint: 'Start with one component, verify its signal, then add the next component.'
+    }
+  };
+};
 
 export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
   {
@@ -112,7 +125,7 @@ export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
       lesson('l10-robot-architecture', 'level-10-ai-robotics', 10, 'Autonomous Robot Architecture', 'Design the complete sensing, compute, control and power stack.', 'partition a robot into reliable hardware and software subsystems', 'sensors -> perception -> planner -> controller -> actuators\n             ^---------------- feedback ----------------^'),
       lesson('l10-path-planning', 'level-10-ai-robotics', 10, 'Path Planning', 'Choose and execute routes around obstacles.', 'compare waypoint following and grid-based planning', 'if (obstacleAhead) {\n  chooseSafeWaypoint();\n} else driveForward();'),
       lesson('l10-ai-decision', 'level-10-ai-robotics', 10, 'AI-Assisted Robot Decisions', 'Use learned or rule-based models without losing deterministic safety.', 'place an AI prediction inside a guarded robotics control loop', 'prediction = model(frame);\nif (confidence > 0.8) applyDecision(prediction);'),
-      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
+      lesson('l10-capstone', 'level-10-ai-robotics', 10, 'Autonomous Rover Capstone', 'Integrate sensors, motors, communication, vision and safety.', 'build, test and document a complete autonomous rover', ['Integrate hardware, perception, planning and execution.'], '// Final architecture\nreadSensors();\nperceive();\nplan();\ncontrol();\nlogTelemetry();', 'cpp', 45)
     ]
   }
 ];
