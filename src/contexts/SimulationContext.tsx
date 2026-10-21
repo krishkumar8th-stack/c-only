@@ -236,8 +236,12 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     executeAction(0);
   };
 
-  // Robot continuous motion integration in 3D space
+  // Robot continuous motion integration in 3D space.
+  // OPTIMIZATION: Only run requestAnimationFrame when simulation is active and robot is moving.
+  // This prevents 60 FPS idle setState invocations across the entire app when the simulator is idle.
   useEffect(() => {
+    if (!state.isRunning || state.robot.status !== 'MOVING') return;
+
     let animId: number;
     let lastTime = performance.now();
 
@@ -279,7 +283,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [state.isRunning, state.robot.status]);
 
   return (
     <SimulationContext.Provider
