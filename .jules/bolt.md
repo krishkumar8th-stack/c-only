@@ -1,0 +1,3 @@
+## 2025-05-20 - Global Context Animation Loops and Idle State Updates
+**Learning:** In React applications with top-level context providers (`SimulationProvider`), running a `requestAnimationFrame` loop that calls `setState` without checking state condition dependencies causes React to schedule state update checks 60 times per second continuously across all pages, even when idle.
+**Action:** Always guard top-level context `requestAnimationFrame` loops behind explicit active state checks (e.g. `if (!state.isRunning || state.robot.status !== 'MOVING') return;`) and pass reactive dependencies (`[state.isRunning, state.robot.status]`) to `useEffect` so the loop is cleanly stopped when idle.
