@@ -20,7 +20,8 @@ interface WorkspaceAIPanelProps {
   onApplyCode: (newCode: string) => void;
 }
 
-export const WorkspaceAIPanel: React.FC<WorkspaceAIPanelProps> = ({
+// Bolt Optimization: Memoize WorkspaceAIPanel to prevent re-renders when parent components re-render unless code or handler changes
+export const WorkspaceAIPanel: React.FC<WorkspaceAIPanelProps> = React.memo(({
   currentCode,
   onApplyCode
 }) => {
@@ -387,4 +388,5 @@ void loop() {
       )}
     </div>
   );
-};
+});
+WorkspaceAIPanel.displayName = 'WorkspaceAIPanel';

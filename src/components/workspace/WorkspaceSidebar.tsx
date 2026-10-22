@@ -81,7 +81,8 @@ interface WorkspaceSidebarProps {
   selectedComponent: string | null;
 }
 
-export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
+// Bolt Optimization: Memoize WorkspaceSidebar to avoid re-rendering when simulation state updates
+export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = React.memo(({
   onAddComponentToSimulator,
   selectedComponent
 }) => {
@@ -174,4 +175,5 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       </div>
     </div>
   );
-};
+});
+WorkspaceSidebar.displayName = 'WorkspaceSidebar';
