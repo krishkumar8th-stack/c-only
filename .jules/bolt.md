@@ -1,0 +1,3 @@
+## 2025-05-18 - Simulation Animation Loop & Workspace Re-render Optimization
+**Learning:** In 3D React physics/simulation applications using `requestAnimationFrame`, starting the animation loop unconditionally causes 60 state updater evaluations per second even when the state is idle (`status === 'IDLE'`). Additionally, frequent simulation state changes cause parent pages to re-render, cascading re-renders down to heavy sidebar and AI copilot panels if callbacks and components are not memoized.
+**Action:** Always condition `requestAnimationFrame` loops on active simulation status (`isRunning && status === 'MOVING'`), and memoize static UI panels (`WorkspaceSidebar`, `WorkspaceAIPanel`) with `React.memo` and `useCallback` for event handlers.
