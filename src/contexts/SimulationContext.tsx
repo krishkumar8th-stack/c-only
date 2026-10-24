@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { SimulationAction, SimulationState } from '../types/index';
 
 interface SimulationContextType {
@@ -63,15 +63,22 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const activeActionIndex = useRef<number>(0);
   const actionsList = useRef<SimulationAction[]>([]);
   const actionStartTime = useRef<number>(0);
+  const speedMultiplierRef = useRef<number>(state.speedMultiplier);
 
-  const appendLog = (text: string, type: 'info' | 'output' | 'error' = 'output') => {
+  useEffect(() => {
+    speedMultiplierRef.current = state.speedMultiplier;
+  }, [state.speedMultiplier]);
+
+  // Memoized log appending helper to prevent unnecessary function reference changes
+  const appendLog = useCallback((text: string, type: 'info' | 'output' | 'error' = 'output') => {
     setState(prev => ({
       ...prev,
       serialLogs: [...prev.serialLogs.slice(-100), { timestamp: Date.now(), text, type }]
     }));
-  };
+  }, []);
 
-  const stopSimulation = () => {
+  // Memoized simulation controls
+  const stopSimulation = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     setState(prev => ({
       ...prev,
@@ -88,9 +95,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }));
     appendLog('[SIMULATOR] Simulation stopped by user.', 'info');
-  };
+  }, [appendLog]);
 
-  const resetSimulation = () => {
+  const resetSimulation = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     setState({
       ...defaultSimulationState,
@@ -98,9 +105,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         { timestamp: Date.now(), text: '[SIMULATOR] Scene and microcontrollers reset to factory state.', type: 'info' }
       ]
     });
-  };
+  }, []);
 
-  const setObstacleDistance = (dist: number) => {
+  const setObstacleDistance = useCallback((dist: number) => {
     setState(prev => {
       // Robot is at z=prev.robot.z, obstacle at z = prev.robot.z - (dist / 10)
       const obstacleZ = prev.robot.z - (dist * 0.1);
@@ -113,13 +120,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
       };
     });
-  };
+  }, []);
 
-  const setSpeedMultiplier = (mult: number) => {
+  const setSpeedMultiplier = useCallback((mult: number) => {
     setState(prev => ({ ...prev, speedMultiplier: mult }));
-  };
+  }, []);
 
-  const runActions = (actions: SimulationAction[], userLogs?: string[]) => {
+  const runActions = useCallback((actions: SimulationAction[], userLogs?: string[]) => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
 
     if (userLogs) {
@@ -146,7 +153,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       const act = actions[index];
-      const duration = (act.duration || 800) / state.speedMultiplier;
+      const duration = (act.duration || 800) / speedMultiplierRef.current;
 
       setState(prev => {
         const next = { ...prev };
@@ -227,17 +234,23 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return next;
       });
 
-      // Schedule next action
+      // Schedule next action outside setState
       setTimeout(() => {
         executeAction(index + 1);
       }, duration);
     };
 
     executeAction(0);
-  };
+  }, [appendLog]);
 
-  // Robot continuous motion integration in 3D space
+  // Robot continuous motion integration in 3D space.
+  // Performance optimization: Only schedule requestAnimationFrame when the robot is actively moving,
+  // preventing 60 unnecessary idle RAF state updater calls per second.
+  const isMoving = state.isRunning && state.robot.status === 'MOVING';
+
   useEffect(() => {
+    if (!isMoving) return;
+
     let animId: number;
     let lastTime = performance.now();
 
@@ -279,24 +292,37 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [isMoving]);
+
+  // Performance optimization: Memoize context value object to prevent unneeded re-renders in consumers
+  const contextValue = useMemo(() => ({
+    state,
+    selected3DComponent,
+    cameraViewMode,
+    setSelected3DComponent,
+    setCameraViewMode,
+    runActions,
+    stopSimulation,
+    resetSimulation,
+    setObstacleDistance,
+    setSpeedMultiplier,
+    appendLog
+  }), [
+    state,
+    selected3DComponent,
+    cameraViewMode,
+    setSelected3DComponent,
+    setCameraViewMode,
+    runActions,
+    stopSimulation,
+    resetSimulation,
+    setObstacleDistance,
+    setSpeedMultiplier,
+    appendLog
+  ]);
 
   return (
-    <SimulationContext.Provider
-      value={{
-        state,
-        selected3DComponent,
-        cameraViewMode,
-        setSelected3DComponent,
-        setCameraViewMode,
-        runActions,
-        stopSimulation,
-        resetSimulation,
-        setObstacleDistance,
-        setSpeedMultiplier,
-        appendLog
-      }}
-    >
+    <SimulationContext.Provider value={contextValue}>
       {children}
     </SimulationContext.Provider>
   );
