@@ -482,25 +482,26 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
     };
 
     const onPointerMove = (e: MouseEvent) => {
+      // Bolt optimization: Early return when not dragging to prevent getBoundingClientRect layout thrashing
+      if (!isDragging.current) return;
+
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect) return;
 
       mouse.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
-      if (isDragging.current) {
-        const deltaX = e.clientX - previousMousePosition.current.x;
-        const deltaY = e.clientY - previousMousePosition.current.y;
+      const deltaX = e.clientX - previousMousePosition.current.x;
+      const deltaY = e.clientY - previousMousePosition.current.y;
 
-        cameraSpherical.current.theta -= deltaX * 0.008;
-        cameraSpherical.current.phi = Math.max(
-          0.1,
-          Math.min(Math.PI / 2 - 0.05, cameraSpherical.current.phi - deltaY * 0.008)
-        );
+      cameraSpherical.current.theta -= deltaX * 0.008;
+      cameraSpherical.current.phi = Math.max(
+        0.1,
+        Math.min(Math.PI / 2 - 0.05, cameraSpherical.current.phi - deltaY * 0.008)
+      );
 
-        updateCameraPosition();
-        previousMousePosition.current = { x: e.clientX, y: e.clientY };
-      }
+      updateCameraPosition();
+      previousMousePosition.current = { x: e.clientX, y: e.clientY };
     };
 
     const onPointerUp = () => {
@@ -516,8 +517,14 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       updateCameraPosition();
     };
 
-    const onClick = () => {
-      if (!cameraRef.current || !sceneRef.current) return;
+    const onClick = (e: MouseEvent) => {
+      if (!cameraRef.current || !sceneRef.current || !containerRef.current) return;
+
+      // Bolt optimization: calculate canvas relative coordinates on demand upon click
+      const rect = containerRef.current.getBoundingClientRect();
+      mouse.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
       raycaster.current.setFromCamera(mouse.current, cameraRef.current);
       const intersects = raycaster.current.intersectObjects(sceneRef.current.children, true);
 
@@ -589,6 +596,23 @@ export const ThreeSimulatorCanvas: React.FC<ThreeSimulatorCanvasProps> = ({
       window.removeEventListener('mouseup', onPointerUp);
       dom.removeEventListener('wheel', onWheel);
       dom.removeEventListener('click', onClick);
+
+      // Bolt optimization: Dispose Three.js geometries and materials on unmount to prevent GPU/RAM memory leaks
+      if (sceneRef.current) {
+        sceneRef.current.traverse((object) => {
+          if ((object as THREE.Mesh).isMesh) {
+            const mesh = object as THREE.Mesh;
+            mesh.geometry?.dispose();
+            if (Array.isArray(mesh.material)) {
+              mesh.material.forEach((mat) => mat.dispose());
+            } else if (mesh.material) {
+              mesh.material.dispose();
+            }
+          }
+        });
+        sceneRef.current.clear();
+      }
+
       renderer.dispose();
     };
   }, []);
