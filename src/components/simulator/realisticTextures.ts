@@ -1,11 +1,23 @@
 import * as THREE from 'three';
 
 /**
- * Creates high-detail procedural canvas textures for the 3D lab environment
+ * Creates high-detail procedural canvas textures for the 3D lab environment.
+ * Static procedural textures are cached at module scope to eliminate redundant HTML5
+ * canvas allocations and thousands of 2D drawing operations on scene re-initializations.
  */
+
+// Module-level caches for static procedural 3D textures
+let cachedESDMatTexture: THREE.CanvasTexture | null = null;
+let cachedArduinoSilkscreenTexture: THREE.CanvasTexture | null = null;
+let cachedBreadboardTexture: THREE.CanvasTexture | null = null;
 
 // 1. Procedural ESD Anti-Static Lab Benchtop Mat Texture
 export function createESDMatTexture(): THREE.CanvasTexture {
+  // Performance optimization: Return cached texture to avoid allocating 1024x1024 canvas and re-running 3000+ noise fillRects
+  if (cachedESDMatTexture) {
+    return cachedESDMatTexture;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
@@ -78,11 +90,17 @@ export function createESDMatTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
+  cachedESDMatTexture = texture;
   return texture;
 }
 
 // 2. Arduino Uno PCB Silkscreen Texture
 export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
+  // Performance optimization: Return cached texture to avoid allocating 512x384 canvas and re-drawing traces/pads
+  if (cachedArduinoSilkscreenTexture) {
+    return cachedArduinoSilkscreenTexture;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 384;
@@ -150,11 +168,17 @@ export function createArduinoSilkscreenTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
+  cachedArduinoSilkscreenTexture = texture;
   return texture;
 }
 
 // 3. Realistic Solderless Breadboard Canvas Texture
 export function createBreadboardTexture(): THREE.CanvasTexture {
+  // Performance optimization: Return cached texture to avoid allocating 512x256 canvas and re-drawing 600+ pin holes
+  if (cachedBreadboardTexture) {
+    return cachedBreadboardTexture;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -222,6 +246,7 @@ export function createBreadboardTexture(): THREE.CanvasTexture {
   }
 
   const texture = new THREE.CanvasTexture(canvas);
+  cachedBreadboardTexture = texture;
   return texture;
 }
 
