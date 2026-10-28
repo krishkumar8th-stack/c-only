@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bot, Github, Heart, Cpu, Box, Code, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC = React.memo(() => {
   const { t } = useLanguage();
 
   return (
@@ -69,4 +69,5 @@ export const Footer: React.FC = () => {
       </div>
     </footer>
   );
-};
+});
+Footer.displayName = 'Footer';
