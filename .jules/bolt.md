@@ -1,0 +1,3 @@
+## 2025-05-18 - Conditional RAF in Simulation React Context
+**Learning:** In contexts coordinating 3D physics or simulated kinematics, running an unconditional `requestAnimationFrame` loop with an empty dependency array (`[]`) causes continuous 60 FPS callbacks. Even if the internal state updater early-returns `prev`, invoking `setState` 60 times/second schedules continuous React microtask evaluations and drains CPU and battery when the simulated entities are completely idle.
+**Action:** Guard continuous animation frame loops with boolean condition dependencies (e.g. `state.isRunning && state.robot.status === 'MOVING'`), so that the RAF loop cleanly terminates when entities are idle and resumes only when actively in motion.
