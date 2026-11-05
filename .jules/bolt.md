@@ -1,0 +1,5 @@
+# Bolt's Performance Journal - RoboLearn AI
+
+## 2026-09-17 - Route-Level Code Splitting with React.lazy
+**Learning:** In this Vite + React SPA architecture, importing all 15 page components synchronously into `src/App.tsx` forced the initial entry bundle (`index-*.js`) to bundle all pages, page logic, and rich UI code into a single 474.8 kB JavaScript asset. Because Three.js and vendor modules were already chunked via manualChunks in `vite.config.ts`, the remaining bottleneck for initial load was the un-split page graph. Converting page route components to `React.lazy(() => import(...).then(m => ({ default: m.Component })))` with `<Suspense>` reduced the main entry chunk from 474.8 kB to 270.6 kB (~43% reduction / ~204 kB saved) while allowing each page route to be loaded on-demand.
+**Action:** Always verify if page-level routes are statically imported at the root application level. Using `React.lazy` on named exports (`then(m => ({ default: m.Component }))`) with a lightweight fallback spinner provides massive initial payload savings without breaking Vite build tree-shaking or chunking.
