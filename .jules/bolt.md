@@ -1,0 +1,5 @@
+## 2026-09-17 - Continuous Animation Frame Loops at Application Root Context
+
+**Learning:** `SimulationProvider` is mounted at the root of the React tree in `App.tsx` and wraps all application routes. An unconditioned `requestAnimationFrame` loop in `SimulationContext.tsx` was executing 60–144 times per second and calling `setState` continuously even when the simulator was stopped or idle. This prevented the browser's main thread and event loop from idling anywhere across the app (including static landing and reading views), generating over 3,600 wasted state reconciliation dispatches per minute and unnecessary CPU/battery consumption.
+
+**Action:** Whenever integrating physics, kinematics, or rendering loops in a React context, ensure the RAF loop is strictly gated by active motion status (`state.isRunning && state.robot.status === 'MOVING'`) so it automatically unmounts/cancels during idle states, and memoize the context value and handlers with `useMemo` and `useCallback` to avoid cascading render passes.

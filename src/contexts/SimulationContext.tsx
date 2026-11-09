@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { SimulationAction, SimulationState } from '../types/index';
 
 interface SimulationContextType {
@@ -63,15 +63,17 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const activeActionIndex = useRef<number>(0);
   const actionsList = useRef<SimulationAction[]>([]);
   const actionStartTime = useRef<number>(0);
+  const speedMultiplierRef = useRef(state.speedMultiplier);
+  speedMultiplierRef.current = state.speedMultiplier;
 
-  const appendLog = (text: string, type: 'info' | 'output' | 'error' = 'output') => {
+  const appendLog = useCallback((text: string, type: 'info' | 'output' | 'error' = 'output') => {
     setState(prev => ({
       ...prev,
       serialLogs: [...prev.serialLogs.slice(-100), { timestamp: Date.now(), text, type }]
     }));
-  };
+  }, []);
 
-  const stopSimulation = () => {
+  const stopSimulation = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     setState(prev => ({
       ...prev,
@@ -88,9 +90,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }));
     appendLog('[SIMULATOR] Simulation stopped by user.', 'info');
-  };
+  }, [appendLog]);
 
-  const resetSimulation = () => {
+  const resetSimulation = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     setState({
       ...defaultSimulationState,
@@ -98,9 +100,9 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         { timestamp: Date.now(), text: '[SIMULATOR] Scene and microcontrollers reset to factory state.', type: 'info' }
       ]
     });
-  };
+  }, []);
 
-  const setObstacleDistance = (dist: number) => {
+  const setObstacleDistance = useCallback((dist: number) => {
     setState(prev => {
       // Robot is at z=prev.robot.z, obstacle at z = prev.robot.z - (dist / 10)
       const obstacleZ = prev.robot.z - (dist * 0.1);
@@ -113,13 +115,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
       };
     });
-  };
+  }, []);
 
-  const setSpeedMultiplier = (mult: number) => {
+  const setSpeedMultiplier = useCallback((mult: number) => {
     setState(prev => ({ ...prev, speedMultiplier: mult }));
-  };
+  }, []);
 
-  const runActions = (actions: SimulationAction[], userLogs?: string[]) => {
+  const runActions = useCallback((actions: SimulationAction[], userLogs?: string[]) => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
 
     if (userLogs) {
@@ -146,7 +148,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       const act = actions[index];
-      const duration = (act.duration || 800) / state.speedMultiplier;
+      const duration = (act.duration || 800) / speedMultiplierRef.current;
 
       setState(prev => {
         const next = { ...prev };
@@ -234,10 +236,18 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     };
 
     executeAction(0);
-  };
+  }, [appendLog]);
 
-  // Robot continuous motion integration in 3D space
+  // ⚡ Bolt Optimization: Robot continuous motion integration in 3D space
+  // Previously: this effect ran requestAnimationFrame 60-144 times/sec unconditionally,
+  // constantly calling setState even when the simulation was completely idle or stopped.
+  // Optimization: Only schedule RAF when the robot is actively MOVING.
+  // Impact: Eliminates ~3,600 wasted setState dispatches and RAF cycles per minute during idle.
   useEffect(() => {
+    if (!state.isRunning || state.robot.status !== 'MOVING') {
+      return;
+    }
+
     let animId: number;
     let lastTime = performance.now();
 
@@ -279,24 +289,36 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [state.isRunning, state.robot.status]);
+
+  // ⚡ Bolt Optimization: Memoize the context value to prevent cascading re-renders
+  // in all consuming components across the application.
+  const contextValue = useMemo<SimulationContextType>(() => ({
+    state,
+    selected3DComponent,
+    cameraViewMode,
+    setSelected3DComponent,
+    setCameraViewMode,
+    runActions,
+    stopSimulation,
+    resetSimulation,
+    setObstacleDistance,
+    setSpeedMultiplier,
+    appendLog
+  }), [
+    state,
+    selected3DComponent,
+    cameraViewMode,
+    runActions,
+    stopSimulation,
+    resetSimulation,
+    setObstacleDistance,
+    setSpeedMultiplier,
+    appendLog
+  ]);
 
   return (
-    <SimulationContext.Provider
-      value={{
-        state,
-        selected3DComponent,
-        cameraViewMode,
-        setSelected3DComponent,
-        setCameraViewMode,
-        runActions,
-        stopSimulation,
-        resetSimulation,
-        setObstacleDistance,
-        setSpeedMultiplier,
-        appendLog
-      }}
-    >
+    <SimulationContext.Provider value={contextValue}>
       {children}
     </SimulationContext.Provider>
   );
