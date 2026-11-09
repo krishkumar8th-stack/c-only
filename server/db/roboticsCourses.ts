@@ -7,34 +7,45 @@ const lesson = (
   title: string,
   summary: string,
   objective: string,
-  theory: string[],
-  codeSnippet: string,
-  language = 'cpp',
+  theoryOrCode: string[] | string,
+  codeSnippetOrLang?: string,
+  languageOrMinutes?: string | number,
   minutes = 25
-) => ({
-  id,
-  courseId,
-  level,
-  title,
-  summary,
-  durationMinutes: minutes,
-  learningObjective: objective,
-  theory,
-  diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
-  codeSnippet,
-  programmingLanguage: language,
-  quiz: [
-    { question: `What is the main idea in ${title}?`, options: ['Connect inputs, logic and outputs safely', 'Ignore power requirements', 'Use every pin at once', 'Skip testing'], correctIndex: 0, explanation: 'Robotics systems are built by connecting sensing, computation and actuation with safe power and repeatable testing.' },
-    { question: 'What should you do before changing wiring?', options: ['Disconnect power', 'Increase voltage', 'Short the rails', 'Remove ground'], correctIndex: 0, explanation: 'Disconnecting power reduces the chance of damaging components while rewiring.' }
-  ],
-  challenge: {
-    title: `${title} Lab Challenge`,
-    prompt: `Build and test a small robotics subsystem that demonstrates ${objective.toLowerCase()}.`,
-    starterCode: codeSnippet,
-    expectedResult: 'The simulated subsystem behaves predictably and the serial output confirms the expected state.',
-    hint: 'Start with one component, verify its signal, then add the next component.'
-  }
-});
+) => {
+  const theory = Array.isArray(theoryOrCode) ? theoryOrCode : [summary];
+  const codeSnippet = Array.isArray(theoryOrCode) ? (codeSnippetOrLang || '') : theoryOrCode;
+  const language = Array.isArray(theoryOrCode)
+    ? (typeof languageOrMinutes === 'string' ? languageOrMinutes : 'cpp')
+    : (typeof codeSnippetOrLang === 'string' ? codeSnippetOrLang : 'cpp');
+  const durationMinutes = typeof languageOrMinutes === 'number'
+    ? languageOrMinutes
+    : (typeof minutes === 'number' ? minutes : 25);
+
+  return {
+    id,
+    courseId,
+    level,
+    title,
+    summary,
+    durationMinutes,
+    learningObjective: objective,
+    theory,
+    diagramDescription: 'Visualize the signal flow from power and inputs through the controller to the actuator, then observe the feedback path.',
+    codeSnippet,
+    programmingLanguage: language,
+    quiz: [
+      { question: `What is the main idea in ${title}?`, options: ['Connect inputs, logic and outputs safely', 'Ignore power requirements', 'Use every pin at once', 'Skip testing'], correctIndex: 0, explanation: 'Robotics systems are built by connecting sensing, computation and actuation with safe power and repeatable testing.' },
+      { question: 'What should you do before changing wiring?', options: ['Disconnect power', 'Increase voltage', 'Short the rails', 'Remove ground'], correctIndex: 0, explanation: 'Disconnecting power reduces the chance of damaging components while rewiring.' }
+    ],
+    challenge: {
+      title: `${title} Lab Challenge`,
+      prompt: `Build and test a small robotics subsystem that demonstrates ${objective.toLowerCase()}.`,
+      starterCode: codeSnippet,
+      expectedResult: 'The simulated subsystem behaves predictably and the serial output confirms the expected state.',
+      hint: 'Start with one component, verify its signal, then add the next component.'
+    }
+  };
+};
 
 export const SUPPLEMENTAL_ROBOTICS_COURSES: Course[] = [
   {
